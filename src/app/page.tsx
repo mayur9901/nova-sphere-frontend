@@ -1,12 +1,11 @@
-import HomePage from "@/components/home";
-import React from "react";
+import Home from "@/components/home";
 
-const page = () => {
+const HomePage = () => {
   return (
     <>
-      <HomePage />
+      <Home />
     </>
   );
 };
 
-export default page;
+export default HomePage;

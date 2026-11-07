@@ -1,0 +1,12 @@
+export const pageRoutes = {
+  public: {
+    home: "/",
+  },
+  auth: {
+    login: "/auth/login",
+    signup: "/auth/signup",
+  },
+  user: {
+    home: "/user/home",
+  },
+};

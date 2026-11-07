@@ -1,13 +1,11 @@
-import React from "react";
+import HeroSection from "../hero-section";
 
-const HomePage = () => {
+const Home = () => {
   return (
     <>
-      <section>
-        Home Page
-      </section>
+      <HeroSection />
     </>
   );
 };
 
-export default HomePage;
+export default Home;
