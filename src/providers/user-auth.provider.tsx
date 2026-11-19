@@ -5,20 +5,52 @@ import { useAppDispatch, useAppSelector } from "@/store/hooks";
 import { clearUser } from "@/store/slices/user.slice";
 import { useEffect } from "react";
 
+const isUnauthorized = (error: unknown): boolean =>
+  typeof error === "object" &&
+  error !== null &&
+  "status" in error &&
+  error.status === 401;
+
+let authCheckPromise: Promise<void> | null = null;
+
+const checkAuth = (): Promise<void> => {
+  if (!authCheckPromise) {
+    authCheckPromise = (async () => {
+      try {
+        await api.auth.authMe({});
+      } catch (error) {
+        if (!isUnauthorized(error)) {
+          throw error;
+        }
+
+        await api.auth.refreshAccessToken({});
+        await api.auth.authMe({});
+      }
+    })().finally(() => {
+      authCheckPromise = null;
+    });
+  }
+
+  return authCheckPromise;
+};
+
 const UserAuthProvider = ({ children }: { children: React.ReactNode }) => {
   const dispatch = useAppDispatch();
   const { isAuthenticated } = useAppSelector((state) => state.user);
 
   useEffect(() => {
-    const isUserRoute = window.location.pathname.startsWith("/user");
-    if (isAuthenticated && !isUserRoute) {
-      (async () => {
-        try {
-          await api.auth.authMe({});
-        } catch {
+    if (isAuthenticated) {
+      let isCurrent = true;
+
+      checkAuth().catch(() => {
+        if (isCurrent) {
           dispatch(clearUser());
         }
-      })();
+      });
+
+      return () => {
+        isCurrent = false;
+      };
     }
   }, [dispatch, isAuthenticated]);
 

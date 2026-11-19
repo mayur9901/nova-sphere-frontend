@@ -35,5 +35,11 @@ export const api = {
         url: "/api/auth/auth-user",
         ...configs,
       }),
+    refreshAccessToken: ({ ...configs }: { [key: string]: any }) =>
+      client({
+        method: METHODS.POST,
+        url: "/api/auth/refresh-token",
+        ...configs,
+      }),
   },
 };

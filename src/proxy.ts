@@ -3,15 +3,18 @@ import { pageRoutes } from "./utils/constants/routes";
 
 export function proxy(request: NextRequest) {
   const accessToken = request.cookies.get("accessToken")?.value;
+  const refreshToken = request.cookies.get("refreshToken")?.value;
+
+  const hasSessionCookie = Boolean(accessToken || refreshToken);
 
   const isAuthRoute = request.nextUrl.pathname.startsWith("/auth");
   const isUserRoute = request.nextUrl.pathname.startsWith("/user");
 
-  if (isAuthRoute && accessToken) {
+  if (isAuthRoute && hasSessionCookie) {
     return NextResponse.redirect(new URL(pageRoutes.user.home, request.url));
   }
 
-  if (isUserRoute && !accessToken) {
+  if (isUserRoute && !hasSessionCookie) {
     return NextResponse.redirect(new URL(pageRoutes.auth.login, request.url));
   }
 
