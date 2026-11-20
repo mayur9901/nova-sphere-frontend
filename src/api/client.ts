@@ -1,8 +1,5 @@
 import { ERROR_MESSAGES } from "@/utils/constants";
-import {
-  apiAsyncHandler,
-  isNotEmptyObject,
-} from "@/utils/helpers";
+import { apiAsyncHandler, isNotEmptyObject } from "@/utils/helpers";
 
 export const METHODS = {
   POST: "POST",
@@ -18,6 +15,7 @@ const client = async ({
   url = "",
   method = "GET",
   data = {},
+  params = {},
   headers = {},
   ...rest
 }: {
@@ -28,16 +26,15 @@ const client = async ({
     params?: any;
     [key: string]: unknown;
   };
+  params?: { [key: string]: any };
   rest?: Record<string, unknown>;
 }) => {
   let fullUrl = `/backend${url}`;
 
-  const { params, ...restData } = data;
-
   // Handle query params
   if (isNotEmptyObject(params)) {
     const queryParams = Object.fromEntries(
-      Object.entries(params).map(([key, value]) => [key, String(value)])
+      Object.entries(params).map(([key, value]) => [key, String(value)]),
     );
     const queryString = new URLSearchParams(queryParams).toString();
     fullUrl += `?${queryString}`;
@@ -55,9 +52,8 @@ const client = async ({
     ...rest,
   };
 
-  if (restData && method !== METHODS.GET) {
-    fetchOptions.body =
-      data instanceof FormData ? data : JSON.stringify(restData);
+  if (data && method !== METHODS.GET) {
+    fetchOptions.body = data instanceof FormData ? data : JSON.stringify(data);
   }
 
   return await apiAsyncHandler(
@@ -89,7 +85,7 @@ const client = async ({
     },
     (error) => {
       throw error;
-    }
+    },
   );
 };
 
