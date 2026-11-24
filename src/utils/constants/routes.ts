@@ -8,5 +8,6 @@ export const pageRoutes = {
   },
   user: {
     home: "/user/home",
+    profile: "/user/profile",
   },
 };

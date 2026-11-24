@@ -1,38 +1,21 @@
 "use client";
 // shadcn-ui components
 import { Button } from "../ui/button";
-import { toast } from "sonner";
 
 // assets
 import { IMAGES } from "@/assets/images";
 
 // redux store
-import { useAppDispatch, useAppSelector } from "@/store/hooks";
-import { clearUser } from "@/store/slices/user.slice";
+import { useAppSelector } from "@/store/hooks";
 
 // utils and dependencies
 import Image from "next/image";
 import Link from "next/link";
 import { pageRoutes } from "@/utils/constants/routes";
-import { api } from "@/api/api";
-import { useRouter } from "next/navigation";
+import LogoutButton from "../buttons/logout-button";
 
 const Header = () => {
   const isAuthenticated = useAppSelector((state) => state.user.isAuthenticated);
-  const dispatch = useAppDispatch();
-  const router = useRouter();
-
-  const handleLogout = async () => {
-    try {
-      const res: any = await api.auth.logout({});
-      dispatch(clearUser());
-      router.push(pageRoutes.auth.login);
-      router.refresh();
-      toast.success(res?.data?.message || "Logout successful.");
-    } catch (error: any) {
-      toast.error(error?.message || "Logout failed.");
-    }
-  };
 
   return (
     <>
@@ -53,13 +36,11 @@ const Header = () => {
 
           {isAuthenticated ? (
             <>
-              <span>
-                <Button
-                  onClick={handleLogout}
-                  className="p-4 shadow-md bg-green-600 text-white hover:bg-green-700"
-                >
-                  Logout
+              <span className="flex gap-2">
+                <Button className="p-4 shadow-md bg-green-600 text-white hover:bg-green-700">
+                  <Link href={pageRoutes.user.profile}>Profile</Link>
                 </Button>
+                <LogoutButton />
               </span>
             </>
           ) : (

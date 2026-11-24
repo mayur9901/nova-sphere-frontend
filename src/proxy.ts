@@ -9,8 +9,9 @@ export function proxy(request: NextRequest) {
 
   const isAuthRoute = request.nextUrl.pathname.startsWith("/auth");
   const isUserRoute = request.nextUrl.pathname.startsWith("/user");
+  const isRootPath = request.nextUrl.pathname === "/";
 
-  if (isAuthRoute && hasSessionCookie) {
+  if ((isAuthRoute || isRootPath) && hasSessionCookie) {
     return NextResponse.redirect(new URL(pageRoutes.user.home, request.url));
   }
 
