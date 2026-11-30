@@ -7,8 +7,8 @@ export const pageRoutes = {
     signup: "/auth/signup",
   },
   user: {
-    home: "/user/home",
+    home: "/user/chat",
     profile: "/user/profile",
-    chat: (id: string) => `/user/${id}`,
+    chat: (id: string) => `/user/chat/${id}`,
   },
 };
