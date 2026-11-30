@@ -70,4 +70,52 @@ export const api = {
         ...configs,
       }),
   },
+  chat: {
+    searchUser: ({
+      params,
+      ...configs
+    }: {
+      params: object;
+      [key: string]: any;
+    }) =>
+      client({
+        method: METHODS.GET,
+        url: "/api/user/search",
+        params,
+        ...configs,
+      }),
+    getPrivateChatInfo: ({
+      data,
+      ...configs
+    }: {
+      data: any;
+      [key: string]: any;
+    }) =>
+      client({
+        method: METHODS.POST,
+        url: "/api/user/get-private-chat",
+        data,
+        ...configs,
+      }),
+    getPrivateChatInfoByChatId: ({
+      data,
+      ...configs
+    }: {
+      data: any;
+      [key: string]: any;
+    }) =>
+      client({
+        method: METHODS.POST,
+        url: "/api/user/get-private-chat-by-id",
+        data,
+        ...configs,
+      }),
+    sendMessage: ({ data, ...configs }: { data: any; [key: string]: any }) =>
+      client({
+        method: METHODS.POST,
+        url: "/api/user/send-message",
+        data,
+        ...configs,
+      }),
+  },
 };

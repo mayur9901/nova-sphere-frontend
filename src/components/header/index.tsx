@@ -19,8 +19,8 @@ const Header = () => {
 
   return (
     <>
-      <header className="sticky top-0 bg-white shadow-lg p-2 z-10 h-14 flex items-center">
-        <div className="container mx-auto flex justify-between items-center">
+      <header className="sticky top-0 bg-white shadow-md p-2 z-10 h-14 flex items-center">
+        <div className="w-full flex justify-between items-center">
           <h1 className="text-2xl font-bold">
             <Link href={"/"} className="flex items-center gap-2">
               <Image

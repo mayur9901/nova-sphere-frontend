@@ -9,5 +9,6 @@ export const pageRoutes = {
   user: {
     home: "/user/home",
     profile: "/user/profile",
+    chat: (id: string) => `/user/${id}`,
   },
 };
