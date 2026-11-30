@@ -1,7 +1,22 @@
 import { createSlice } from "@reduxjs/toolkit";
 
-const initialState = {
-  user: {},
+const initialState: {
+  user: {
+    id: "";
+    name: "";
+    username: "";
+    email: "";
+    avatarUrl: string | null;
+  };
+  isAuthenticated: boolean;
+} = {
+  user: {
+    id: "",
+    name: "",
+    username: "",
+    email: "",
+    avatarUrl: null,
+  },
   isAuthenticated: false,
 };
 
@@ -14,7 +29,13 @@ export const userSlice = createSlice({
       state.isAuthenticated = true;
     },
     clearUser: (state) => {
-      state.user = {};
+      state.user = {
+        id: "",
+        name: "",
+        username: "",
+        email: "",
+        avatarUrl: null,
+      };
       state.isAuthenticated = false;
     },
   },

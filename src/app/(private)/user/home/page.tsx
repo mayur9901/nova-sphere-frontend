@@ -1,4 +1,11 @@
 import ChatList from "@/components/chat-list";
+import { Metadata } from "next";
+
+export const metadata: Metadata = {
+  title: "NovaSphere User Home",
+  description:
+    "Welcome to NovaSphere Messenger.",
+};
 
 const UserHomePage = () => {
   return (

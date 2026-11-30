@@ -16,12 +16,6 @@ import { useState } from "react";
 import EditProfileForm from "../forms/edit-profile-form";
 import DeleteAvatarButton from "../buttons/delete-avatar-button";
 
-const isRecord = (value: unknown): value is Record<string, unknown> =>
-  typeof value === "object" && value !== null;
-
-const getText = (value: unknown): string =>
-  typeof value === "string" ? value.trim() : "";
-
 const getInitials = (name: string, username: string): string => {
   const words = (name || username).trim().split(/\s+/).filter(Boolean);
 
@@ -33,15 +27,14 @@ const getInitials = (name: string, username: string): string => {
 };
 
 const UserProfile = () => {
-  const storedUser = useAppSelector((state) => state.user.user);
+  const user = useAppSelector((state) => state.user.user);
   const [isChangePasswordOpen, setIsChangePasswordOpen] = useState(false);
   const [isEditProfileOpen, setIsEditProfileOpen] = useState(false);
-  const user = isRecord(storedUser) ? storedUser : {};
 
-  const name = getText(user.name);
-  const username = getText(user.username);
-  const email = getText(user.email);
-  const avatar = getText(user.avatarUrl);
+  const name = user.name;
+  const username = user.username;
+  const email = user.email;
+  const avatar = user.avatarUrl;
   const displayName = name || username || "Your profile";
 
   const toggleChangePasswordOpen = () => {
@@ -78,7 +71,7 @@ const UserProfile = () => {
                 {displayName}
               </CardTitle>
               <CardDescription className="mt-1">
-                {username ? `@${username.replace(/^@/, "")}` : "User profile"}
+                {username ? `@${username}` : "User profile"}
               </CardDescription>
             </div>
           </div>
@@ -113,7 +106,7 @@ const UserProfile = () => {
               <div className="min-w-0">
                 <p className="text-xs text-muted-foreground">Username</p>
                 <p className="truncate text-sm font-medium">
-                  {username ? `@${username.replace(/^@/, "")}` : "Not provided"}
+                  {username ? `@${username}` : "Not provided"}
                 </p>
               </div>
             </div>

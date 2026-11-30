@@ -29,9 +29,6 @@ interface MessageFormData {
   type: "text" | "file";
 }
 
-const isRecord = (value: unknown): value is Record<string, unknown> =>
-  typeof value === "object" && value !== null;
-
 const getMessageDate = (createdAt: string) => {
   const date = new Date(createdAt);
   return Number.isNaN(date.getTime()) ? null : date;
@@ -73,8 +70,7 @@ const formatMessageTime = (date: Date | null) =>
     : "Time unavailable";
 
 const UserChat = () => {
-  const storedUser = useAppSelector((state) => state.user.user);
-  const user = isRecord(storedUser) ? storedUser : {};
+  const user = useAppSelector((state) => state.user.user);
   const userId = user.id;
   const currentChatInfo = useAppSelector((state) => state.chat);
   const currentChatUser = currentChatInfo.currentChatUser;
@@ -150,9 +146,9 @@ const UserChat = () => {
       socket.emit("join-chat", chatId);
     };
 
-    const handleChatError = (payload: unknown) => {
+    const handleChatError = (payload: any) => {
       const message =
-        isRecord(payload) && typeof payload.message === "string"
+        typeof payload.message === "string"
           ? payload.message
           : "Unable to join this chat.";
       toast.error(message);

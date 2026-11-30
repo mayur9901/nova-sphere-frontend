@@ -46,7 +46,7 @@ const EditProfileForm = ({
   isModalOpen,
   handleModalOpen,
 }: EditProfileFormProp) => {
-  const user: any = useAppSelector((state) => state.user.user);
+  const user = useAppSelector((state) => state.user.user);
   const dispatch = useAppDispatch();
   const [avatar, setAvatar] = useState<File | null>(null);
   const [avatarPreview, setAvatarPreview] = useState<string | null>(null);
@@ -185,7 +185,7 @@ const EditProfileForm = ({
                   <div className="flex size-16 shrink-0 items-center justify-center overflow-hidden rounded-full bg-muted text-xs text-muted-foreground">
                     {avatarPreview || user?.avatarUrl ? (
                       <Image
-                        src={avatarPreview || user.avatarUrl}
+                        src={avatarPreview || user.avatarUrl!}
                         alt="Avatar preview"
                         width={64}
                         height={64}
