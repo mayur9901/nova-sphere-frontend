@@ -3,6 +3,7 @@
 import { api } from "@/api/api";
 import { useAppDispatch, useAppSelector } from "@/store/hooks";
 import { clearUser } from "@/store/slices/user.slice";
+import { socket } from "@/utils/socket";
 import { useEffect } from "react";
 
 const isUnauthorized = (error: unknown): boolean =>
@@ -48,8 +49,17 @@ const UserAuthProvider = ({ children }: { children: React.ReactNode }) => {
         }
       });
 
+      const handleConnect = () => {
+        console.log("Connected to the server");
+      };
+
+      socket.on("connect", handleConnect);
+      socket.connect();
+
       return () => {
         isCurrent = false;
+        socket.off("connect", handleConnect);
+        socket.disconnect();
       };
     }
   }, [dispatch, isAuthenticated]);

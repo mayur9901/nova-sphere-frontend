@@ -117,5 +117,24 @@ export const api = {
         data,
         ...configs,
       }),
+    getChats: ({ ...configs }: { [key: string]: any }) =>
+      client({
+        method: METHODS.GET,
+        url: "/api/user/get-chats",
+        ...configs,
+      }),
+    addNewMessageRead: ({
+      data,
+      ...configs
+    }: {
+      data: any;
+      [key: string]: any;
+    }) =>
+      client({
+        method: METHODS.POST,
+        url: "/api/user/add-new-message-read",
+        data,
+        ...configs,
+      }),
   },
 };

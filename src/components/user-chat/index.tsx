@@ -6,7 +6,7 @@ import { Input } from "@/components/ui/input";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { Send, User } from "lucide-react";
 import Image from "next/image";
-import { useParams } from "next/navigation";
+import { useParams, useRouter } from "next/navigation";
 import { Fragment, useEffect } from "react";
 import { useForm } from "react-hook-form";
 import { toast } from "sonner";
@@ -22,6 +22,7 @@ import {
 import { apiAsyncHandler } from "@/utils/helpers";
 import { socket } from "@/utils/socket";
 import { messageValidationSchema } from "@/utils/validations/chat.validations";
+import { pageRoutes } from "@/utils/constants/routes";
 
 interface MessageFormData {
   content: string;
@@ -79,6 +80,7 @@ const UserChat = () => {
   const params = useParams();
   const chatId = typeof params.id === "string" ? params.id : "";
   const dispatch = useAppDispatch();
+  const router = useRouter();
 
   const { register, handleSubmit, reset, setValue } = useForm<MessageFormData>({
     resolver: zodResolver(messageValidationSchema),
@@ -139,6 +141,14 @@ const UserChat = () => {
       }
 
       dispatch(addMessage(message));
+
+      if (message?.senderId === userId) {
+        return;
+      }
+
+      apiAsyncHandler(async () => {
+        await api.chat.addNewMessageRead({ data: { messageId: message?.id } });
+      });
     };
 
     // connect user in chat room
@@ -152,32 +162,28 @@ const UserChat = () => {
           ? payload.message
           : "Unable to join this chat.";
       toast.error(message);
+      router.push(pageRoutes.user.home);
     };
 
     const handleConnectError = (error: Error) => {
       toast.error(error.message || "Unable to connect to chat.");
+      router.push(pageRoutes.user.home);
     };
 
     // Socket events
-    socket.on("connect", handleConnect);
     socket.on("chat-error", handleChatError);
     socket.on("connect_error", handleConnectError);
     socket.on("new-message", handleIncomingMessage);
 
-    if (socket.connected) {
-      handleConnect();
-    } else {
-      socket.connect();
-    }
+    handleConnect();
 
     return () => {
-      socket.off("connect", handleConnect);
       socket.off("chat-error", handleChatError);
       socket.off("connect_error", handleConnectError);
       socket.off("new-message", handleIncomingMessage);
-      socket.disconnect();
+      socket.emit("leave-chat", chatId);
     };
-  }, [chatId, dispatch]);
+  }, [chatId, dispatch, router, userId]);
 
   // Send message
   const handleSendMessage = (data: MessageFormData) => {
@@ -227,41 +233,43 @@ const UserChat = () => {
           {currentChatUser?.name ?? "Loading chat..."}
         </div>
 
-        <div className="flex flex-col gap-1 grow basis-0 min-h-0 overflow-y-auto scrollbar-thin border rounded-lg shadow-sm p-2 my-1">
-          {messages.map((msg, index) => {
-            const date = getMessageDate(msg.createdAt);
-            const dateKey = getDateKey(date);
-            const previousDateKey =
-              index > 0
-                ? getDateKey(getMessageDate(messages[index - 1].createdAt))
-                : null;
-            const isSentByUser = msg.senderId === userId;
+        <div className="flex flex-col-reverse gap-1 grow basis-0 min-h-0 overflow-y-auto scrollbar-thin border rounded-lg shadow-sm p-2 my-1">
+          <div className="flex flex-col gap-1">
+            {messages.map((msg, index) => {
+              const date = getMessageDate(msg.createdAt);
+              const dateKey = getDateKey(date);
+              const previousDateKey =
+                index > 0
+                  ? getDateKey(getMessageDate(messages[index - 1].createdAt))
+                  : null;
+              const isSentByUser = msg.senderId === userId;
 
-            return (
-              <Fragment key={msg.id}>
-                {dateKey !== previousDateKey && (
-                  <div className="flex justify-center py-2">
-                    <span className="rounded-full bg-muted px-3 py-1 text-xs text-muted-foreground">
-                      {formatDateLabel(date, new Date())}
-                    </span>
-                  </div>
-                )}
-                <div
-                  className={`flex max-w-75 flex-col ${isSentByUser ? "self-end items-end" : "self-start items-start"}`}
-                >
-                  <span className="border rounded-lg shadow-sm py-1 px-2 wrap-break-word text-wrap">
-                    {msg.content}
-                  </span>
-                  <time
-                    className="mt-0.5 px-1 text-[10px] text-muted-foreground"
-                    dateTime={date?.toISOString()}
+              return (
+                <Fragment key={msg.id}>
+                  {dateKey !== previousDateKey && (
+                    <div className="flex justify-center py-2">
+                      <span className="rounded-full bg-muted px-3 py-1 text-xs text-muted-foreground">
+                        {formatDateLabel(date, new Date())}
+                      </span>
+                    </div>
+                  )}
+                  <div
+                    className={`flex max-w-75 flex-col ${isSentByUser ? "self-end items-end" : "self-start items-start"}`}
                   >
-                    {formatMessageTime(date)}
-                  </time>
-                </div>
-              </Fragment>
-            );
-          })}
+                    <span className="border rounded-lg shadow-sm py-1 px-2 wrap-break-word text-wrap">
+                      {msg.content}
+                    </span>
+                    <time
+                      className="mt-0.5 px-1 text-[10px] text-muted-foreground"
+                      dateTime={date?.toISOString()}
+                    >
+                      {formatMessageTime(date)}
+                    </time>
+                  </div>
+                </Fragment>
+              );
+            })}
+          </div>
         </div>
 
         <form
