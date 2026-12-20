@@ -136,5 +136,25 @@ export const api = {
         data,
         ...configs,
       }),
+    deleteMessage: ({ data, ...configs }: { data: any; [key: string]: any }) =>
+      client({
+        method: METHODS.DELETE,
+        url: "/api/user/delete-message",
+        data,
+        ...configs,
+      }),
+    deleteMessageFile: ({
+      data,
+      ...configs
+    }: {
+      data: any;
+      [key: string]: any;
+    }) =>
+      client({
+        method: METHODS.DELETE,
+        url: "/api/user/delete-message-file",
+        data,
+        ...configs,
+      }),
   },
 };

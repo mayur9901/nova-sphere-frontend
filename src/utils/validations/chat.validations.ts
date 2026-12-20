@@ -1,7 +1,6 @@
 import { z } from "zod";
 
 export const messageValidationSchema = z.object({
-  content: z.string().trim().min(1),
+  content: z.string().trim().optional(),
   chatId: z.string(),
-  type: z.enum(["text", "file"]),
 });

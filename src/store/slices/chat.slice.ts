@@ -1,11 +1,23 @@
 import { createSlice } from "@reduxjs/toolkit";
 
+export interface MessageAttachments {
+  id: string;
+  createdAt: Date;
+  fileUrl: string;
+  publicId: string;
+  fileName: string;
+  mimeType: string;
+  resourceType: string;
+  fileSize: string;
+}
+
 export interface ChatMessage {
   id: string;
   type: "text" | "file";
   createdAt: string;
   senderId: string;
   content: string;
+  messageAttachments: MessageAttachments[];
 }
 
 const initialState: {
@@ -61,8 +73,24 @@ export const chatSlice = createSlice({
         state.messages.push(action.payload);
       }
     },
+    deleteMessage: (state, action) => {
+      state.messages = state.messages.filter(
+        (message) => message.id !== action.payload.messageId,
+      );
+    },
+    deleteFile: (state, action) => {
+      state.messages = state.messages.map((message) => {
+        if (message.id === action.payload.messageId) {
+          message.messageAttachments = message.messageAttachments.filter(
+            (attachment) => attachment.id !== action.payload.fileId,
+          );
+        }
+        return message;
+      });
+    },
   },
 });
 
-export const { addMessage, setCurrentChatInfo } = chatSlice.actions;
+export const { addMessage, setCurrentChatInfo, deleteMessage, deleteFile } =
+  chatSlice.actions;
 export default chatSlice.reducer;

@@ -2,13 +2,12 @@
 
 // dependencies
 import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { Send, User } from "lucide-react";
 import Image from "next/image";
 import { useParams, useRouter } from "next/navigation";
-import { Fragment, useEffect } from "react";
-import { useForm } from "react-hook-form";
+import { Fragment, useEffect, useState } from "react";
+import { FormProvider, SubmitHandler, useForm } from "react-hook-form";
 import { toast } from "sonner";
 
 // utils
@@ -16,6 +15,8 @@ import { api } from "@/api/api";
 import { useAppDispatch, useAppSelector } from "@/store/hooks";
 import {
   addMessage,
+  deleteFile,
+  deleteMessage,
   setCurrentChatInfo,
   type ChatMessage,
 } from "@/store/slices/chat.slice";
@@ -23,11 +24,13 @@ import { apiAsyncHandler } from "@/utils/helpers";
 import { socket } from "@/utils/socket";
 import { messageValidationSchema } from "@/utils/validations/chat.validations";
 import { pageRoutes } from "@/utils/constants/routes";
+import SendFilesForm from "../forms/send-files";
+import { FileIcon } from "@/assets/icons";
+import MessageMenu from "../dropdown-menus/message-menu";
 
 interface MessageFormData {
-  content: string;
+  content?: string;
   chatId: string;
-  type: "text" | "file";
 }
 
 const getMessageDate = (createdAt: string) => {
@@ -76,20 +79,28 @@ const UserChat = () => {
   const currentChatInfo = useAppSelector((state) => state.chat);
   const currentChatUser = currentChatInfo.currentChatUser;
   const messages = currentChatInfo.messages;
+  const [files, setFiles] = useState<File[] | []>([]);
+  const [isFileDialogOpen, setIsFileDialogOpen] = useState(false);
 
   const params = useParams();
   const chatId = typeof params.id === "string" ? params.id : "";
   const dispatch = useAppDispatch();
   const router = useRouter();
 
-  const { register, handleSubmit, reset, setValue } = useForm<MessageFormData>({
+  const form = useForm<MessageFormData>({
     resolver: zodResolver(messageValidationSchema),
     defaultValues: {
       content: "",
       chatId,
-      type: "text",
     },
   });
+  const {
+    register,
+    handleSubmit,
+    reset,
+    setValue,
+    formState: { isSubmitting },
+  } = form;
 
   useEffect(() => {
     setValue("chatId", chatId);
@@ -170,10 +181,45 @@ const UserChat = () => {
       router.push(pageRoutes.user.home);
     };
 
+    // Delete message
+    const handleMessageDeleted = (payload: any) => {
+      if (typeof payload.messageId !== "string") {
+        console.error("Recived invalid message delete request");
+        return;
+      }
+
+      if (payload.chatId !== chatId) {
+        return;
+      }
+
+      dispatch(deleteMessage({ messageId: payload.messageId }));
+    };
+
+    // Delete file
+    const handleFileDelete = (payload: any) => {
+      if (
+        typeof payload.messageId !== "string" ||
+        typeof payload.fileId !== "string"
+      ) {
+        console.error("Recived invalid file delete request");
+        return;
+      }
+
+      if (payload.chatId !== chatId) {
+        return;
+      }
+
+      dispatch(
+        deleteFile({ messageId: payload.messageId, fileId: payload.fileId }),
+      );
+    };
+
     // Socket events
     socket.on("chat-error", handleChatError);
     socket.on("connect_error", handleConnectError);
     socket.on("new-message", handleIncomingMessage);
+    socket.on("message-deleted", handleMessageDeleted);
+    socket.on("file-deleted", handleFileDelete);
 
     handleConnect();
 
@@ -181,34 +227,62 @@ const UserChat = () => {
       socket.off("chat-error", handleChatError);
       socket.off("connect_error", handleConnectError);
       socket.off("new-message", handleIncomingMessage);
+      socket.off("message-deleted", handleMessageDeleted);
+      socket.off("file-deleted", handleFileDelete);
       socket.emit("leave-chat", chatId);
     };
   }, [chatId, dispatch, router, userId]);
 
   // Send message
-  const handleSendMessage = (data: MessageFormData) => {
+  const handleSendMessage: SubmitHandler<MessageFormData> = async (
+    data: MessageFormData,
+  ) => {
     if (!chatId || currentChatInfo.currentChat.id !== chatId) {
       toast.error("Chat details are still loading. Please try again.");
       return;
     }
 
-    apiAsyncHandler(async () => {
-      const res: any = await api.chat.sendMessage({ data });
-      const message = res?.data?.data;
-      if (!message) {
-        toast.error(
-          "The server returned an invalid message. Refresh the chat.",
-        );
-        return;
-      }
+    const formData = new FormData();
+    formData.append("chatId", data.chatId);
+    if (data.content) {
+      formData.append("content", data.content);
+    }
 
-      dispatch(addMessage(message));
-      reset({
-        content: "",
-        chatId,
-        type: "text",
+    if (files.length > 0) {
+      files.forEach((file) => {
+        formData.append("files", file);
       });
-    });
+    }
+
+    await apiAsyncHandler(
+      async () => {
+        const res: any = await api.chat.sendMessage({ data: formData });
+        const message = res?.data?.data;
+        if (!message) {
+          toast.error(
+            "The server returned an invalid message. Refresh the chat.",
+          );
+          return;
+        }
+
+        dispatch(addMessage(message));
+        reset({
+          content: "",
+          chatId,
+        });
+        setIsFileDialogOpen(false);
+        setFiles([]);
+      },
+      (error: any) => {
+        toast.error(
+          error?.message || "An error occurred while sending message.",
+        );
+      },
+    );
+  };
+
+  const handleDialogOpenChange = () => {
+    setIsFileDialogOpen((prev) => !prev);
   };
 
   return (
@@ -257,7 +331,48 @@ const UserChat = () => {
                     className={`flex max-w-75 flex-col ${isSentByUser ? "self-end items-end" : "self-start items-start"}`}
                   >
                     <span className="border rounded-lg shadow-sm py-1 px-2 wrap-break-word text-wrap">
-                      {msg.content}
+                      {msg.messageAttachments.length > 0 && (
+                        <div role="button" className="py-1 flex flex-col gap-1">
+                          {msg.messageAttachments.map((file) => (
+                            <MessageMenu
+                              key={file.id}
+                              senderId={msg.senderId}
+                              userId={userId}
+                              file={file}
+                              text={msg.content}
+                              contentType="file"
+                              messageId={msg.id}
+                            >
+                              <div className="flex items-center gap-2 w-full border p-1 rounded-lg">
+                                <FileIcon fileType={file.mimeType} />
+
+                                <div className="flex flex-col items-baseline">
+                                  <div className="max-w-70 text-wrap wrap-break-word line-clamp-2">
+                                    {file.fileName}
+                                  </div>
+                                  <div className="text-xs text-muted-foreground">
+                                    {Number(file.fileSize) > 1024 * 1024
+                                      ? `${(Number(file.fileSize) / (1024 * 1024)).toFixed(2)} MB`
+                                      : `${(Number(file.fileSize) / 1024).toFixed(2)} KB`}
+                                  </div>
+                                </div>
+                              </div>
+                            </MessageMenu>
+                          ))}
+                        </div>
+                      )}
+
+                      {msg.content && (
+                        <MessageMenu
+                          contentType="text"
+                          senderId={msg.senderId}
+                          userId={userId}
+                          text={msg.content}
+                          messageId={msg.id}
+                        >
+                          <div>{msg.content}</div>
+                        </MessageMenu>
+                      )}
                     </span>
                     <time
                       className="mt-0.5 px-1 text-[10px] text-muted-foreground"
@@ -269,27 +384,58 @@ const UserChat = () => {
                 </Fragment>
               );
             })}
+            
+            {isSubmitting && (
+              <div className={`flex flex-col self-end items-end`}>
+                <span className="border rounded-lg shadow-sm py-1 px-2">
+                  Sending...
+                </span>
+              </div>
+            )}
           </div>
         </div>
 
-        <form
-          onSubmit={handleSubmit(handleSendMessage)}
-          className="flex items-center gap-2 border rounded-lg shadow-sm p-2"
-        >
-          <Input
-            {...register("content")}
-            id="message"
-            placeholder="Message"
-            className="shadow-sm focus-visible:ring-green-200"
-          />
-
-          <Button
-            disabled={!chatId || currentChatInfo.currentChat.id !== chatId}
-            className="p-4 shadow-sm bg-green-600 text-white hover:bg-green-700"
+        <FormProvider {...form}>
+          <form
+            onSubmit={handleSubmit(handleSendMessage)}
+            className="flex items-center gap-2 border rounded-lg shadow-sm p-2"
           >
-            <Send />
-          </Button>
-        </form>
+            <SendFilesForm
+              files={files}
+              setFiles={setFiles}
+              open={isFileDialogOpen}
+              handleDialogOpenChange={handleDialogOpenChange}
+              onSubmit={handleSubmit(handleSendMessage)}
+              isSubmitting={isSubmitting}
+            />
+
+            {files.length === 0 ? (
+              <textarea
+                {...register("content")}
+                id="message"
+                placeholder="Message"
+                className="shadow-sm py-1.5 px-2 border rounded-lg text-sm focus:border-green-200 focus:outline-none focus:ring-3 focus:ring-green-200 max-h-40 w-full field-sizing-content resize-none overflow-y-auto"
+              />
+            ) : (
+              <textarea
+                placeholder="Message"
+                className="shadow-sm py-1.5 px-2 border rounded-lg text-sm focus:border-green-200 focus:outline-none focus:ring-3 focus:ring-green-200 max-h-40 w-full field-sizing-content resize-none overflow-y-auto"
+              />
+            )}
+
+            <Button
+              type={files.length === 0 ? "submit" : "button"}
+              disabled={
+                !chatId ||
+                currentChatInfo.currentChat.id !== chatId ||
+                isSubmitting
+              }
+              className="p-4 shadow-sm bg-green-600 text-white hover:bg-green-700"
+            >
+              <Send />
+            </Button>
+          </form>
+        </FormProvider>
       </div>
     </>
   );
