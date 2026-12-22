@@ -37,32 +37,44 @@ const checkAuth = (): Promise<void> => {
 
 const UserAuthProvider = ({ children }: { children: React.ReactNode }) => {
   const dispatch = useAppDispatch();
-  const { isAuthenticated } = useAppSelector((state) => state.user);
+  const {
+    isAuthenticated,
+    user: { id: userId },
+  } = useAppSelector((state) => state.user);
 
+  // Check authentication
   useEffect(() => {
-    if (isAuthenticated) {
-      let isCurrent = true;
+    if (!isAuthenticated) return;
 
-      checkAuth().catch(() => {
-        if (isCurrent) {
-          dispatch(clearUser());
-        }
-      });
+    let isCurrent = true;
 
-      const handleConnect = () => {
-        console.log("Connected to the server");
-      };
+    checkAuth().catch(() => {
+      if (isCurrent) {
+        dispatch(clearUser());
+      }
+    });
 
-      socket.on("connect", handleConnect);
-      socket.connect();
-
-      return () => {
-        isCurrent = false;
-        socket.off("connect", handleConnect);
-        socket.disconnect();
-      };
-    }
+    return () => {
+      isCurrent = false;
+    };
   }, [dispatch, isAuthenticated]);
+
+  // Socket connection
+  useEffect(() => {
+    if (!isAuthenticated) return;
+
+    const handleConnect = () => {
+      console.log("Connected to the server");
+    };
+
+    socket.on("connect", handleConnect);
+    socket.connect();
+
+    return () => {
+      socket.off("connect", handleConnect);
+      socket.disconnect();
+    };
+  }, [isAuthenticated, userId]);
 
   return <>{children}</>;
 };

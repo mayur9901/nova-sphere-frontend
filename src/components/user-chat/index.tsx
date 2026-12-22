@@ -18,6 +18,7 @@ import {
   deleteFile,
   deleteMessage,
   setCurrentChatInfo,
+  updateUserStatus,
   type ChatMessage,
 } from "@/store/slices/chat.slice";
 import { apiAsyncHandler } from "@/utils/helpers";
@@ -214,12 +215,26 @@ const UserChat = () => {
       );
     };
 
+    // User status
+    const handleUserStatus = (payload: {
+      userId: string;
+      lastSeen: string | null;
+    }) => {
+      dispatch(
+        updateUserStatus({
+          userId: payload.userId,
+          lastSeen: payload.lastSeen,
+        }),
+      );
+    };
+
     // Socket events
     socket.on("chat-error", handleChatError);
     socket.on("connect_error", handleConnectError);
     socket.on("new-message", handleIncomingMessage);
     socket.on("message-deleted", handleMessageDeleted);
     socket.on("file-deleted", handleFileDelete);
+    socket.on("user-status", handleUserStatus);
 
     handleConnect();
 
@@ -229,6 +244,7 @@ const UserChat = () => {
       socket.off("new-message", handleIncomingMessage);
       socket.off("message-deleted", handleMessageDeleted);
       socket.off("file-deleted", handleFileDelete);
+      socket.off("user-status", handleUserStatus);
       socket.emit("leave-chat", chatId);
     };
   }, [chatId, dispatch, router, userId]);
@@ -304,7 +320,20 @@ const UserChat = () => {
               <User />
             </span>
           )}
-          {currentChatUser?.name ?? "Loading chat..."}
+          <div>
+            {currentChatUser?.name ?? "Name"}
+            <div className="text-sm">
+              {(() => {
+                const lastSeen = currentChatUser.lastSeen
+                  ? new Date(currentChatUser.lastSeen)
+                  : null;
+
+                return currentChatUser.lastSeen
+                  ? `${lastSeen?.getHours()}:${lastSeen?.getMinutes()} ${lastSeen?.toLocaleDateString("en-GB", { day: "2-digit", month: "2-digit", year: "numeric" })}`
+                  : "Online";
+              })()}
+            </div>
+          </div>
         </div>
 
         <div className="flex flex-col-reverse gap-1 grow basis-0 min-h-0 overflow-y-auto scrollbar-thin border rounded-lg shadow-sm p-2 my-1">
@@ -384,7 +413,7 @@ const UserChat = () => {
                 </Fragment>
               );
             })}
-            
+
             {isSubmitting && (
               <div className={`flex flex-col self-end items-end`}>
                 <span className="border rounded-lg shadow-sm py-1 px-2">

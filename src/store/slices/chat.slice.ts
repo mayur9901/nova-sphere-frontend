@@ -35,6 +35,7 @@ const initialState: {
     name: string;
     username: string;
     avatarUrl: string | null;
+    lastSeen: Date | null;
   };
   messages: ChatMessage[];
 } = {
@@ -52,6 +53,7 @@ const initialState: {
     name: "",
     username: "",
     avatarUrl: "",
+    lastSeen: null,
   },
   messages: [],
 };
@@ -88,9 +90,19 @@ export const chatSlice = createSlice({
         return message;
       });
     },
+    updateUserStatus: (state, action) => {
+      if (state.currentChatUser.id === action.payload.userId) {
+        state.currentChatUser.lastSeen = action.payload.lastSeen;
+      }
+    },
   },
 });
 
-export const { addMessage, setCurrentChatInfo, deleteMessage, deleteFile } =
-  chatSlice.actions;
+export const {
+  addMessage,
+  setCurrentChatInfo,
+  deleteMessage,
+  deleteFile,
+  updateUserStatus,
+} = chatSlice.actions;
 export default chatSlice.reducer;
