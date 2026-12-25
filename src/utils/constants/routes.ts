@@ -10,5 +10,6 @@ export const pageRoutes = {
     home: "/user/chat",
     profile: "/user/profile",
     chat: (id: string) => `/user/chat/${id}`,
+    createGtoup: "/user/create-group",
   },
 };

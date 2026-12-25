@@ -115,7 +115,7 @@ const UserChat = () => {
     // Get chat information by chatId when page load
     const getChat = async () => {
       apiAsyncHandler(async () => {
-        const res: any = await api.chat.getPrivateChatInfoByChatId({
+        const res: any = await api.chat.getChatInfoByChatId({
           data: {
             chatId,
           },
@@ -129,6 +129,7 @@ const UserChat = () => {
             chat: res?.data?.chat,
             recipientUser: res?.data?.recipientUser,
             messages: chatMessages,
+            chatMembers: res?.data?.chatMembers,
           }),
         );
       });
@@ -328,9 +329,11 @@ const UserChat = () => {
                   ? new Date(currentChatUser.lastSeen)
                   : null;
 
-                return currentChatUser.lastSeen
-                  ? `${lastSeen?.getHours()}:${lastSeen?.getMinutes()} ${lastSeen?.toLocaleDateString("en-GB", { day: "2-digit", month: "2-digit", year: "numeric" })}`
-                  : "Online";
+                return currentChatInfo.currentChat.type === "private"
+                  ? currentChatUser.lastSeen
+                    ? `${lastSeen?.getHours()}:${lastSeen?.getMinutes()} ${lastSeen?.toLocaleDateString("en-GB", { day: "2-digit", month: "2-digit", year: "numeric" })}`
+                    : "Online"
+                  : `${currentChatInfo.currentChat.members} Members`;
               })()}
             </div>
           </div>
@@ -346,6 +349,9 @@ const UserChat = () => {
                   ? getDateKey(getMessageDate(messages[index - 1].createdAt))
                   : null;
               const isSentByUser = msg.senderId === userId;
+              const senderUsername = currentChatInfo.currentChatMembers.find(
+                (member) => member.user.id === msg.senderId,
+              )?.user.username;
 
               return (
                 <Fragment key={msg.id}>
@@ -360,6 +366,10 @@ const UserChat = () => {
                     className={`flex max-w-75 flex-col ${isSentByUser ? "self-end items-end" : "self-start items-start"}`}
                   >
                     <span className="border rounded-lg shadow-sm py-1 px-2 wrap-break-word text-wrap">
+                      {currentChatInfo.currentChat.type === "group" &&
+                        !isSentByUser && (
+                          <div className="text-green-600">{`@${senderUsername}`}</div>
+                        )}
                       {msg.messageAttachments.length > 0 && (
                         <div role="button" className="py-1 flex flex-col gap-1">
                           {msg.messageAttachments.map((file) => (

@@ -15,6 +15,7 @@ import ChangePasswordForm from "../forms/change-password-from";
 import { useState } from "react";
 import EditProfileForm from "../forms/edit-profile-form";
 import DeleteAvatarButton from "../buttons/delete-avatar-button";
+import LogoutButton from "../buttons/logout-button";
 
 const getInitials = (name: string, username: string): string => {
   const words = (name || username).trim().split(/\s+/).filter(Boolean);
@@ -139,6 +140,8 @@ const UserProfile = () => {
               isModalOpen={isChangePasswordOpen}
               handleModalOpen={toggleChangePasswordOpen}
             />
+
+            <LogoutButton />
 
             <DeleteAccountButton />
           </div>

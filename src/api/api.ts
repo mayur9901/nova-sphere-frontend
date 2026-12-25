@@ -97,7 +97,7 @@ export const api = {
         data,
         ...configs,
       }),
-    getPrivateChatInfoByChatId: ({
+    getChatInfoByChatId: ({
       data,
       ...configs
     }: {
@@ -153,6 +153,13 @@ export const api = {
       client({
         method: METHODS.DELETE,
         url: "/api/user/delete-message-file",
+        data,
+        ...configs,
+      }),
+    createGroup: ({ data, ...configs }: { data: any; [key: string]: any }) =>
+      client({
+        method: METHODS.POST,
+        url: "/api/user/create-group",
         data,
         ...configs,
       }),

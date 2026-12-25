@@ -2,7 +2,6 @@
 
 // dependencies
 import { useEffect, useState } from "react";
-import { Input } from "../ui/input";
 import Image from "next/image";
 import { User } from "lucide-react";
 import { useParams, useRouter } from "next/navigation";
@@ -10,9 +9,11 @@ import { useParams, useRouter } from "next/navigation";
 // utils
 import { apiAsyncHandler } from "@/utils/helpers";
 import { api } from "@/api/api";
-import useDebounce from "@/hooks/use-debounce";
 import { pageRoutes } from "@/utils/constants/routes";
 import { socket } from "@/utils/socket";
+
+// Custom components
+import SearchUserInput from "../inputs/search-user";
 
 interface FetchedUserData {
   id: string;
@@ -23,9 +24,7 @@ interface FetchedUserData {
 
 const ChatList = () => {
   const [searchedUsers, setSearchedUsers] = useState([]);
-  const [searchValue, setSearchValue] = useState("");
   const [chats, setChats] = useState([]);
-  const debouncedSearchValue = useDebounce(searchValue);
   const router = useRouter();
 
   const params = useParams();
@@ -66,21 +65,6 @@ const ChatList = () => {
     };
   }, [chatId, chats]);
 
-  useEffect(() => {
-    const handleSearchUsers = async () => {
-      apiAsyncHandler(async () => {
-        const res: any = await api.chat.searchUser({
-          params: { q: debouncedSearchValue },
-        });
-        setSearchedUsers(res?.data?.users);
-      });
-    };
-
-    if (debouncedSearchValue) {
-      handleSearchUsers();
-    }
-  }, [debouncedSearchValue]);
-
   const handleSelectChat = async (user: FetchedUserData) => {
     apiAsyncHandler(async () => {
       const res: any = await api.chat.getPrivateChatInfo({
@@ -97,16 +81,10 @@ const ChatList = () => {
   return (
     <>
       <div className="relative border col-span-1 rounded-lg shadow-xl p-2 overflow-y-auto scrollbar-none">
-        <Input
-          id="search"
-          value={searchValue}
-          onChange={(e) => setSearchValue(e.target.value)}
-          placeholder="Search"
-          className="sticky top-0 bg-white shadow-sm py-4.5 focus-visible:ring-green-200"
-        />
+        <SearchUserInput setSearchedUsers={setSearchedUsers} />
 
         <div className="flex flex-col gap-1 mt-2">
-          {debouncedSearchValue &&
+          {searchedUsers.length > 0 &&
             searchedUsers.map((user: FetchedUserData) => (
               <div
                 key={user?.id}
@@ -137,7 +115,7 @@ const ChatList = () => {
               </div>
             ))}
 
-          {!debouncedSearchValue &&
+          {searchedUsers.length === 0 &&
             chats.map((user: any) => (
               <div
                 key={user?.id}

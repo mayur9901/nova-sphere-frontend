@@ -20,6 +20,17 @@ export interface ChatMessage {
   messageAttachments: MessageAttachments[];
 }
 
+export interface ChatMembers {
+  role?: "member" | "admin";
+  user: {
+    id: string;
+    name: string;
+    username: string;
+    avatarUrl: string | null;
+    lastSeen: Date | null;
+  };
+}
+
 const initialState: {
   currentChat: {
     id: string;
@@ -27,6 +38,7 @@ const initialState: {
     type: "private" | "group";
     groupName: string | null;
     groupAvatarUrl: string | null;
+    members: number;
     createdBy: string | null;
     updatedAt: Date | null;
   };
@@ -38,6 +50,7 @@ const initialState: {
     lastSeen: Date | null;
   };
   messages: ChatMessage[];
+  currentChatMembers: ChatMembers[];
 } = {
   currentChat: {
     id: "",
@@ -46,6 +59,7 @@ const initialState: {
     type: "private",
     groupAvatarUrl: null,
     groupName: null,
+    members: 0,
     updatedAt: null,
   },
   currentChatUser: {
@@ -56,6 +70,7 @@ const initialState: {
     lastSeen: null,
   },
   messages: [],
+  currentChatMembers: [],
 };
 
 export const chatSlice = createSlice({
@@ -69,6 +84,7 @@ export const chatSlice = createSlice({
       state.messages = Array.isArray(action.payload?.messages)
         ? action.payload.messages
         : [];
+      state.currentChatMembers = action.payload.chatMembers;
     },
     addMessage: (state, action: { payload: ChatMessage }) => {
       if (!state.messages.some((message) => message.id === action.payload.id)) {

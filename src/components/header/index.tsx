@@ -1,6 +1,13 @@
 "use client";
+
 // shadcn-ui components
 import { Button } from "../ui/button";
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuTrigger,
+} from "../ui/dropdown-menu";
 
 // assets
 import { IMAGES } from "@/assets/images";
@@ -12,7 +19,7 @@ import { useAppSelector } from "@/store/hooks";
 import Image from "next/image";
 import Link from "next/link";
 import { pageRoutes } from "@/utils/constants/routes";
-import LogoutButton from "../buttons/logout-button";
+import { EllipsisVertical } from "lucide-react";
 
 const Header = () => {
   const isAuthenticated = useAppSelector((state) => state.user.isAuthenticated);
@@ -36,12 +43,21 @@ const Header = () => {
 
           {isAuthenticated ? (
             <>
-              <span className="flex gap-2">
-                <Button className="p-4 shadow-md bg-green-600 text-white hover:bg-green-700">
-                  <Link href={pageRoutes.user.profile}>Profile</Link>
-                </Button>
-                <LogoutButton />
-              </span>
+              <DropdownMenu>
+                <DropdownMenuTrigger>
+                  <span className="p-1 h-8 w-8 flex justify-center items-center rounded-full hover:bg-gray-100 cursor-pointer">
+                    <EllipsisVertical />
+                  </span>
+                </DropdownMenuTrigger>
+                <DropdownMenuContent>
+                  <DropdownMenuItem>
+                    <Link href={pageRoutes.user.createGtoup} className="w-full">Create Group</Link>
+                  </DropdownMenuItem>
+                  <DropdownMenuItem>
+                    <Link href={pageRoutes.user.profile} className="w-full">Profile</Link>
+                  </DropdownMenuItem>
+                </DropdownMenuContent>
+              </DropdownMenu>
             </>
           ) : (
             <>
