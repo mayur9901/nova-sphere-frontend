@@ -24,36 +24,64 @@ interface FetchedUserData {
 
 const ChatList = () => {
   const [searchedUsers, setSearchedUsers] = useState([]);
-  const [chats, setChats] = useState([]);
+  const [chats, setChats] = useState<any[]>([]);
   const router = useRouter();
 
   const params = useParams();
   const chatId = typeof params.id === "string" ? params.id : "";
+  const chatIdsKey = chats.map((chat: any) => chat.id).join(",");
 
   useEffect(() => {
     const fetchChats = async () => {
-      apiAsyncHandler(async () => {
+      await apiAsyncHandler(async () => {
         const res: any = await api.chat.getChats({});
         setChats(res?.data?.chats);
       });
     };
 
-    fetchChats();
+    void fetchChats();
+  }, []);
 
+  useEffect(() => {
+    if (!chatIdsKey) {
+      return;
+    }
+
+    const chatIds = chatIdsKey.split(",");
+    const joinChats = () => {
+      chatIds.forEach((id) => socket.emit("join-chat", id));
+    };
+
+    if (socket.connected) {
+      joinChats();
+    }
+    socket.on("connect", joinChats);
+
+    return () => {
+      socket.off("connect", joinChats);
+      chatIds.forEach((id) => socket.emit("leave-chat", id));
+    };
+  }, [chatIdsKey]);
+
+  useEffect(() => {
     const handleReadedMessage = (payload: any) => {
-      chats.map((chat: any) => {
-        if (chat?.id === payload?.chatId) {
-          chat.unreadMessagesCount = 0;
-        }
-      });
+      setChats((currentChats: any[]) =>
+        currentChats.map((chat: any) =>
+          chat?.id === payload?.chatId
+            ? { ...chat, unreadMessagesCount: 0 }
+            : chat,
+        ),
+      );
     };
 
     const handleIncomingMessage = (payload: any) => {
-      chats.map((chat: any) => {
-        if (chat?.id === payload?.chatId && chat?.id !== chatId) {
-          chat.unreadMessagesCount += 1;
-        }
-      });
+      setChats((currentChats: any[]) =>
+        currentChats.map((chat: any) =>
+          chat?.id === payload?.chatId && chat?.id !== chatId
+            ? { ...chat, unreadMessagesCount: chat.unreadMessagesCount + 1 }
+            : chat,
+        ),
+      );
     };
 
     socket.on("message-read", handleReadedMessage);
@@ -63,7 +91,7 @@ const ChatList = () => {
       socket.off("message-read", handleReadedMessage);
       socket.off("new-message", handleIncomingMessage);
     };
-  }, [chatId, chats]);
+  }, [chatId]);
 
   const handleSelectChat = async (user: FetchedUserData) => {
     apiAsyncHandler(async () => {

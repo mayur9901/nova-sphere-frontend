@@ -107,6 +107,7 @@ const UserChat = () => {
     setValue("chatId", chatId);
   }, [chatId, setValue]);
 
+  // Fetch chat info on page load
   useEffect(() => {
     if (!chatId) {
       return;
@@ -114,7 +115,7 @@ const UserChat = () => {
 
     // Get chat information by chatId when page load
     const getChat = async () => {
-      apiAsyncHandler(async () => {
+      await apiAsyncHandler(async () => {
         const res: any = await api.chat.getChatInfoByChatId({
           data: {
             chatId,
@@ -134,8 +135,12 @@ const UserChat = () => {
         );
       });
     };
-    getChat();
 
+    void getChat();
+  }, [chatId, dispatch]);
+
+  // Socket events and handlers
+  useEffect(() => {
     // Add incoming message in messages
     const handleIncomingMessage = (payload: any) => {
       if (typeof payload.chatId !== "string") {
@@ -246,7 +251,6 @@ const UserChat = () => {
       socket.off("message-deleted", handleMessageDeleted);
       socket.off("file-deleted", handleFileDelete);
       socket.off("user-status", handleUserStatus);
-      socket.emit("leave-chat", chatId);
     };
   }, [chatId, dispatch, router, userId]);
 
