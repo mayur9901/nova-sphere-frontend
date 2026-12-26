@@ -15,6 +15,7 @@ import { api } from "@/api/api";
 import { useAppDispatch, useAppSelector } from "@/store/hooks";
 import {
   addMessage,
+  clearChat,
   deleteFile,
   deleteMessage,
   setCurrentChatInfo,
@@ -235,6 +236,11 @@ const UserChat = () => {
       );
     };
 
+    // Clear chat
+    const handleClearChat = () => {
+      dispatch(clearChat());
+    };
+
     // Socket events
     socket.on("chat-error", handleChatError);
     socket.on("connect_error", handleConnectError);
@@ -242,6 +248,7 @@ const UserChat = () => {
     socket.on("message-deleted", handleMessageDeleted);
     socket.on("file-deleted", handleFileDelete);
     socket.on("user-status", handleUserStatus);
+    socket.on("clear-chat", handleClearChat);
 
     handleConnect();
 
@@ -252,6 +259,7 @@ const UserChat = () => {
       socket.off("message-deleted", handleMessageDeleted);
       socket.off("file-deleted", handleFileDelete);
       socket.off("user-status", handleUserStatus);
+      socket.off("clear-chat", handleClearChat);
     };
   }, [chatId, dispatch, router, userId]);
 

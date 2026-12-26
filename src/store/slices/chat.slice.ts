@@ -112,7 +112,7 @@ export const chatSlice = createSlice({
       }
     },
     clearChat: (state) => {
-      state.messages = [];
+      state.messages = initialState.messages;
     },
   },
 });
