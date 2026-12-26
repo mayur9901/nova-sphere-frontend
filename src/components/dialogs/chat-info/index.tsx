@@ -1,0 +1,128 @@
+"use client";
+
+import {
+  Dialog,
+  DialogContent,
+  DialogHeader,
+  DialogTitle,
+} from "@/components/ui/dialog";
+import { useAppSelector } from "@/store/hooks";
+import { User } from "lucide-react";
+import Image from "next/image";
+
+const formatLastSeen = (lastSeen: Date | null) => {
+  if (!lastSeen) {
+    return "Online";
+  }
+
+  const date = new Date(lastSeen);
+  return Number.isNaN(date.getTime())
+    ? "Last seen unavailable"
+    : `Last seen ${date.toLocaleString()}`;
+};
+
+const ChatInfoDialog = ({
+  isDialogOpen,
+  setDialogOpen,
+}: {
+  isDialogOpen: boolean;
+  setDialogOpen: (open: boolean) => void;
+}) => {
+  const currentChatInfo = useAppSelector((state) => state.chat);
+  const isGroupChat = currentChatInfo.currentChat.type === "group";
+  const groupMembers = currentChatInfo.currentChatMembers ?? [];
+  const receiver = currentChatInfo.currentChatUser;
+
+  return (
+    <Dialog open={isDialogOpen} onOpenChange={setDialogOpen}>
+      <DialogContent>
+        <DialogHeader>
+          <DialogTitle>
+            {isGroupChat ? "Group Members" : "Receiver Information"}
+          </DialogTitle>
+        </DialogHeader>
+        {isGroupChat ? (
+          <div className="max-h-80 overflow-y-auto">
+            {groupMembers.length > 0 ? (
+              groupMembers.map(({ user, role }) => (
+                <div
+                  key={user.id}
+                  className="flex items-center gap-3 border-b py-3 last:border-b-0"
+                >
+                  <span className="flex h-10 w-10 shrink-0 items-center justify-center overflow-hidden rounded-full bg-green-300">
+                    {user.avatarUrl ? (
+                      <Image
+                        src={user.avatarUrl}
+                        alt=""
+                        height={40}
+                        width={40}
+                        unoptimized
+                        className="h-full w-full object-cover"
+                      />
+                    ) : (
+                      <User />
+                    )}
+                  </span>
+                  <div className="min-w-0">
+                    <p className="truncate font-medium">
+                      {user.name || "Name unavailable"}
+                    </p>
+                    <p className="truncate text-muted-foreground">
+                      {user.username
+                        ? `@${user.username}`
+                        : "Username unavailable"}
+                    </p>
+                    <p className="text-xs text-muted-foreground">
+                      {role === "admin" ? "Admin" : "Member"} ·{" "}
+                      {formatLastSeen(user.lastSeen)}
+                    </p>
+                  </div>
+                </div>
+              ))
+            ) : (
+              <p className="py-3 text-sm text-muted-foreground">
+                No group members found.
+              </p>
+            )}
+          </div>
+        ) : receiver.id ? (
+          <div className="flex items-center gap-3">
+            <span className="flex h-14 w-14 shrink-0 items-center justify-center overflow-hidden rounded-full bg-green-300">
+              {receiver.avatarUrl ? (
+                <Image
+                  src={receiver.avatarUrl}
+                  alt=""
+                  height={56}
+                  width={56}
+                  unoptimized
+                  className="h-full w-full object-cover"
+                />
+              ) : (
+                <User />
+              )}
+            </span>
+            <div className="min-w-0">
+              <p className="truncate font-medium">
+                {receiver.name || "Name unavailable"}
+              </p>
+              <p className="truncate text-muted-foreground">
+                {receiver.username
+                  ? `@${receiver.username}`
+                  : "Username unavailable"}
+              </p>
+              <p className="text-xs text-muted-foreground">
+                {formatLastSeen(receiver.lastSeen)}
+              </p>
+            </div>
+          </div>
+        ) : (
+          <p className="py-3 text-sm text-muted-foreground">
+            Receiver information is unavailable.
+          </p>
+        )}
+      </DialogContent>
+    </Dialog>
+  );
+};
+
+export default ChatInfoDialog;

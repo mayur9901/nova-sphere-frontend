@@ -111,6 +111,9 @@ export const chatSlice = createSlice({
         state.currentChatUser.lastSeen = action.payload.lastSeen;
       }
     },
+    clearChat: (state) => {
+      state.messages = [];
+    },
   },
 });
 
@@ -120,5 +123,6 @@ export const {
   deleteMessage,
   deleteFile,
   updateUserStatus,
+  clearChat,
 } = chatSlice.actions;
 export default chatSlice.reducer;

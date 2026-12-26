@@ -28,6 +28,7 @@ import { pageRoutes } from "@/utils/constants/routes";
 import SendFilesForm from "../forms/send-files";
 import { FileIcon } from "@/assets/icons";
 import MessageMenu from "../dropdown-menus/message-menu";
+import ChatMenu from "../dropdown-menus/chat-menu";
 
 interface MessageFormData {
   content?: string;
@@ -309,38 +310,42 @@ const UserChat = () => {
   return (
     <>
       <div className="flex flex-col justify-between gap-1 border col-span-3 rounded-lg shadow-xl p-2">
-        <div className="flex items-center gap-2 row-span-1 border rounded-lg shadow-sm p-2">
-          {currentChatUser.avatarUrl ? (
-            <Image
-              src={currentChatUser.avatarUrl}
-              alt="No Image"
-              height={36}
-              width={36}
-              loading="eager"
-              unoptimized
-              className="rounded-full"
-            />
-          ) : (
-            <span className="flex justify-center items-center h-9 w-9 rounded-full bg-green-300">
-              <User />
-            </span>
-          )}
-          <div>
-            {currentChatUser?.name ?? "Name"}
-            <div className="text-sm">
-              {(() => {
-                const lastSeen = currentChatUser.lastSeen
-                  ? new Date(currentChatUser.lastSeen)
-                  : null;
+        <div className="flex justify-between items-center border rounded-lg shadow-sm p-2">
+          <div className="flex items-center gap-2">
+            {currentChatUser.avatarUrl ? (
+              <Image
+                src={currentChatUser.avatarUrl}
+                alt="No Image"
+                height={36}
+                width={36}
+                loading="eager"
+                unoptimized
+                className="rounded-full"
+              />
+            ) : (
+              <span className="flex justify-center items-center h-9 w-9 rounded-full bg-green-300">
+                <User />
+              </span>
+            )}
+            <div>
+              {currentChatUser?.name ?? "Name"}
+              <div className="text-sm">
+                {(() => {
+                  const lastSeen = currentChatUser.lastSeen
+                    ? new Date(currentChatUser.lastSeen)
+                    : null;
 
-                return currentChatInfo.currentChat.type === "private"
-                  ? currentChatUser.lastSeen
-                    ? `${lastSeen?.getHours()}:${lastSeen?.getMinutes()} ${lastSeen?.toLocaleDateString("en-GB", { day: "2-digit", month: "2-digit", year: "numeric" })}`
-                    : "Online"
-                  : `${currentChatInfo.currentChat.members} Members`;
-              })()}
+                  return currentChatInfo.currentChat.type === "private"
+                    ? currentChatUser.lastSeen
+                      ? `${lastSeen?.getHours()}:${lastSeen?.getMinutes()} ${lastSeen?.toLocaleDateString("en-GB", { day: "2-digit", month: "2-digit", year: "numeric" })}`
+                      : "Online"
+                    : `${currentChatInfo.currentChat.members} Members`;
+                })()}
+              </div>
             </div>
           </div>
+
+          <ChatMenu chatId={chatId} />
         </div>
 
         <div className="flex flex-col-reverse gap-1 grow basis-0 min-h-0 overflow-y-auto scrollbar-thin border rounded-lg shadow-sm p-2 my-1">
