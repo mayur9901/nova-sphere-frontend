@@ -84,12 +84,20 @@ const ChatList = () => {
       );
     };
 
+    const handleDeleteGroup = (payload: { chatId: string }) => {
+      setChats((currentChats: any[]) =>
+        currentChats.filter((chat) => chat.id !== payload.chatId),
+      );
+    };
+
     socket.on("message-read", handleReadedMessage);
     socket.on("new-message", handleIncomingMessage);
+    socket.on("group-deleted", handleDeleteGroup);
 
     return () => {
       socket.off("message-read", handleReadedMessage);
       socket.off("new-message", handleIncomingMessage);
+      socket.off("group-deleted", handleDeleteGroup);
     };
   }, [chatId]);
 

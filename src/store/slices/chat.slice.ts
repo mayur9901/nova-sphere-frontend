@@ -114,6 +114,12 @@ export const chatSlice = createSlice({
     clearChat: (state) => {
       state.messages = initialState.messages;
     },
+    deleteGroup: (state) => {
+      state.currentChat = initialState.currentChat;
+      state.currentChatMembers = initialState.currentChatMembers;
+      state.currentChatUser = initialState.currentChatUser;
+      state.messages = initialState.messages;
+    },
   },
 });
 
@@ -124,5 +130,6 @@ export const {
   deleteFile,
   updateUserStatus,
   clearChat,
+  deleteGroup,
 } = chatSlice.actions;
 export default chatSlice.reducer;

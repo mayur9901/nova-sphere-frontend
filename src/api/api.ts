@@ -170,5 +170,12 @@ export const api = {
         data,
         ...configs,
       }),
+    deleteGroup: ({ data, ...configs }: { data: any; [key: string]: any }) =>
+      client({
+        method: METHODS.DELETE,
+        url: "/api/user/delete-group",
+        data,
+        ...configs,
+      }),
   },
 };

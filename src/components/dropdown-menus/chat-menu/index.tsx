@@ -2,6 +2,7 @@
 
 import ChatInfoDialog from "@/components/dialogs/chat-info";
 import ClearChatDialog from "@/components/dialogs/clear-chat";
+import DeleteGroupDialog from "@/components/dialogs/delete-group";
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -11,9 +12,16 @@ import {
 import { EllipsisVertical } from "lucide-react";
 import { useState } from "react";
 
-const ChatMenu = ({ chatId }: { chatId: string }) => {
+const ChatMenu = ({
+  chatId,
+  chatType,
+}: {
+  chatId: string;
+  chatType: "private" | "group";
+}) => {
   const [isChatInfoOpen, setIsChatInfoOpen] = useState<boolean>(false);
   const [isClearChatOpen, setIsClearChatOpen] = useState<boolean>(false);
+  const [isDeleteGroupOpen, setIsDeleteGroupOpen] = useState<boolean>(false);
 
   return (
     <>
@@ -30,6 +38,11 @@ const ChatMenu = ({ chatId }: { chatId: string }) => {
           <DropdownMenuItem onClick={() => setIsClearChatOpen(true)}>
             Clear Chat
           </DropdownMenuItem>
+          {chatType === "group" && (
+            <DropdownMenuItem onClick={() => setIsDeleteGroupOpen(true)}>
+              Delete Group
+            </DropdownMenuItem>
+          )}
         </DropdownMenuContent>
       </DropdownMenu>
 
@@ -41,6 +54,12 @@ const ChatMenu = ({ chatId }: { chatId: string }) => {
       <ClearChatDialog
         isDialogOpen={isClearChatOpen}
         setDialogOpen={setIsClearChatOpen}
+        chatId={chatId}
+      />
+
+      <DeleteGroupDialog
+        isDialogOpen={isDeleteGroupOpen}
+        setDialogOpen={setIsDeleteGroupOpen}
         chatId={chatId}
       />
     </>

@@ -17,6 +17,7 @@ import {
   addMessage,
   clearChat,
   deleteFile,
+  deleteGroup,
   deleteMessage,
   setCurrentChatInfo,
   updateUserStatus,
@@ -241,6 +242,12 @@ const UserChat = () => {
       dispatch(clearChat());
     };
 
+    // Delete group
+    const handleDeleteGroup = () => {
+      dispatch(deleteGroup());
+      router.push(pageRoutes.user.home);
+    };
+
     // Socket events
     socket.on("chat-error", handleChatError);
     socket.on("connect_error", handleConnectError);
@@ -249,6 +256,7 @@ const UserChat = () => {
     socket.on("file-deleted", handleFileDelete);
     socket.on("user-status", handleUserStatus);
     socket.on("clear-chat", handleClearChat);
+    socket.on("group-deleted", handleDeleteGroup);
 
     handleConnect();
 
@@ -260,6 +268,7 @@ const UserChat = () => {
       socket.off("file-deleted", handleFileDelete);
       socket.off("user-status", handleUserStatus);
       socket.off("clear-chat", handleClearChat);
+      socket.off("group-deleted", handleDeleteGroup);
     };
   }, [chatId, dispatch, router, userId]);
 
@@ -353,7 +362,10 @@ const UserChat = () => {
             </div>
           </div>
 
-          <ChatMenu chatId={chatId} />
+          <ChatMenu
+            chatId={chatId}
+            chatType={currentChatInfo.currentChat.type}
+          />
         </div>
 
         <div className="flex flex-col-reverse gap-1 grow basis-0 min-h-0 overflow-y-auto scrollbar-thin border rounded-lg shadow-sm p-2 my-1">
