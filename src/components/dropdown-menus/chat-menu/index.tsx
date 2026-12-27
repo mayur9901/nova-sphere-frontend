@@ -15,9 +15,11 @@ import { useState } from "react";
 const ChatMenu = ({
   chatId,
   chatType,
+  isAdmin,
 }: {
   chatId: string;
   chatType: "private" | "group";
+  isAdmin: boolean;
 }) => {
   const [isChatInfoOpen, setIsChatInfoOpen] = useState<boolean>(false);
   const [isClearChatOpen, setIsClearChatOpen] = useState<boolean>(false);
@@ -38,7 +40,7 @@ const ChatMenu = ({
           <DropdownMenuItem onClick={() => setIsClearChatOpen(true)}>
             Clear Chat
           </DropdownMenuItem>
-          {chatType === "group" && (
+          {chatType === "group" && isAdmin && (
             <DropdownMenuItem onClick={() => setIsDeleteGroupOpen(true)}>
               Delete Group
             </DropdownMenuItem>
