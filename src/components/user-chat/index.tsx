@@ -14,6 +14,7 @@ import { toast } from "sonner";
 import { api } from "@/api/api";
 import { useAppDispatch, useAppSelector } from "@/store/hooks";
 import {
+  addGroupMember,
   addMessage,
   clearChat,
   deleteFile,
@@ -85,7 +86,7 @@ const UserChat = () => {
   const messages = currentChatInfo.messages;
   const [files, setFiles] = useState<File[] | []>([]);
   const [isFileDialogOpen, setIsFileDialogOpen] = useState(false);
-  
+
   const myself = currentChatInfo.currentChatMembers.find(
     (user) => user.user.id === userId,
   );
@@ -253,6 +254,29 @@ const UserChat = () => {
       router.push(pageRoutes.user.home);
     };
 
+    const handleGroupMemberAdd = (payload: {
+      id: string;
+      name: string;
+      username: string;
+      avatarUrl: string;
+      chatId: string;
+      role: "admin" | "member";
+      joinedAt: Date;
+    }) => {
+      dispatch(
+        addGroupMember({
+          role: payload.role,
+          user: {
+            id: payload.id,
+            name: payload.name,
+            username: payload.username,
+            avatarUrl: payload.avatarUrl,
+            lastSeen: null,
+          },
+        }),
+      );
+    };
+
     // Socket events
     socket.on("chat-error", handleChatError);
     socket.on("connect_error", handleConnectError);
@@ -262,6 +286,7 @@ const UserChat = () => {
     socket.on("user-status", handleUserStatus);
     socket.on("clear-chat", handleClearChat);
     socket.on("group-deleted", handleDeleteGroup);
+    socket.on("member-joined", handleGroupMemberAdd);
 
     handleConnect();
 
@@ -274,6 +299,7 @@ const UserChat = () => {
       socket.off("user-status", handleUserStatus);
       socket.off("clear-chat", handleClearChat);
       socket.off("group-deleted", handleDeleteGroup);
+      socket.off("member-joined", handleGroupMemberAdd);
     };
   }, [chatId, dispatch, router, userId]);
 

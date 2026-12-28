@@ -190,5 +190,18 @@ export const api = {
         data,
         ...configs,
       }),
+    addMemberInGroup: ({
+      data,
+      ...configs
+    }: {
+      data: any;
+      [key: string]: any;
+    }) =>
+      client({
+        method: METHODS.POST,
+        url: "/api/user/add-member-in-group",
+        data,
+        ...configs,
+      }),
   },
 };

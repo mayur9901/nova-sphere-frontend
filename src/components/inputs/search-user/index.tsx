@@ -6,11 +6,11 @@ import useDebounce from "@/hooks/use-debounce";
 import { apiAsyncHandler } from "@/utils/helpers";
 import { Dispatch, SetStateAction, useEffect, useState } from "react";
 
-const SearchUserInput = ({
+const SearchUserInput = <T,>({
   setSearchedUsers,
   placeholder,
 }: {
-  setSearchedUsers: Dispatch<SetStateAction<never[]>>;
+  setSearchedUsers: Dispatch<SetStateAction<T[]>>;
   placeholder?: string;
 }) => {
   const [searchValue, setSearchValue] = useState("");
@@ -22,7 +22,9 @@ const SearchUserInput = ({
         const res: any = await api.chat.searchUser({
           params: { q: debouncedSearchValue },
         });
-        setSearchedUsers(res?.data?.users);
+        setSearchedUsers(
+          Array.isArray(res?.data?.users) ? res.data.users : [],
+        );
       });
     };
 

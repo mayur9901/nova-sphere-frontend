@@ -3,6 +3,7 @@
 import ChatInfoDialog from "@/components/dialogs/chat-info";
 import ClearChatDialog from "@/components/dialogs/clear-chat";
 import DeleteGroupDialog from "@/components/dialogs/delete-group";
+import AddGroupMemberDialog from "@/components/dialogs/add-group-member";
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -27,6 +28,8 @@ const ChatMenu = ({
   const [isChatInfoOpen, setIsChatInfoOpen] = useState<boolean>(false);
   const [isClearChatOpen, setIsClearChatOpen] = useState<boolean>(false);
   const [isDeleteGroupOpen, setIsDeleteGroupOpen] = useState<boolean>(false);
+  const [isAddGroupMemberOpen, setIsAddGroupMemberOpen] =
+    useState<boolean>(false);
 
   return (
     <>
@@ -48,6 +51,11 @@ const ChatMenu = ({
               Delete Group
             </DropdownMenuItem>
           )}
+          {chatType === "group" && isAdmin && (
+            <DropdownMenuItem onClick={() => setIsAddGroupMemberOpen(true)}>
+              Add member
+            </DropdownMenuItem>
+          )}
         </DropdownMenuContent>
       </DropdownMenu>
 
@@ -67,6 +75,12 @@ const ChatMenu = ({
       <DeleteGroupDialog
         isDialogOpen={isDeleteGroupOpen}
         setDialogOpen={setIsDeleteGroupOpen}
+        chatId={chatId}
+      />
+
+      <AddGroupMemberDialog
+        isDialogOpen={isAddGroupMemberOpen}
+        setDialogOpen={setIsAddGroupMemberOpen}
         chatId={chatId}
       />
     </>
