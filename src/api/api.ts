@@ -177,5 +177,18 @@ export const api = {
         data,
         ...configs,
       }),
+    changeGroupMemberRole: ({
+      data,
+      ...configs
+    }: {
+      data: any;
+      [key: string]: any;
+    }) =>
+      client({
+        method: METHODS.PATCH,
+        url: "/api/user/change-group-member-role",
+        data,
+        ...configs,
+      }),
   },
 };

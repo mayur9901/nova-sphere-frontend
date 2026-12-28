@@ -1,5 +1,6 @@
 "use client";
 
+import GroupMemberMenu from "@/components/dropdown-menus/group-member-menu";
 import {
   Dialog,
   DialogContent,
@@ -7,6 +8,7 @@ import {
   DialogTitle,
 } from "@/components/ui/dialog";
 import { useAppSelector } from "@/store/hooks";
+import { ChatMembers } from "@/store/slices/chat.slice";
 import { User } from "lucide-react";
 import Image from "next/image";
 
@@ -24,9 +26,13 @@ const formatLastSeen = (lastSeen: Date | null) => {
 const ChatInfoDialog = ({
   isDialogOpen,
   setDialogOpen,
+  isAdmin,
+  myself,
 }: {
   isDialogOpen: boolean;
   setDialogOpen: (open: boolean) => void;
+  isAdmin: boolean;
+  myself: ChatMembers;
 }) => {
   const currentChatInfo = useAppSelector((state) => state.chat);
   const isGroupChat = currentChatInfo.currentChat.type === "group";
@@ -45,38 +51,43 @@ const ChatInfoDialog = ({
           <div className="max-h-80 overflow-y-auto">
             {groupMembers.length > 0 ? (
               groupMembers.map(({ user, role }) => (
-                <div
-                  key={user.id}
-                  className="flex items-center gap-3 border-b py-3 last:border-b-0"
-                >
-                  <span className="flex h-10 w-10 shrink-0 items-center justify-center overflow-hidden rounded-full bg-green-300">
-                    {user.avatarUrl ? (
-                      <Image
-                        src={user.avatarUrl}
-                        alt=""
-                        height={40}
-                        width={40}
-                        unoptimized
-                        className="h-full w-full object-cover"
-                      />
-                    ) : (
-                      <User />
-                    )}
-                  </span>
-                  <div className="min-w-0">
-                    <p className="truncate font-medium">
-                      {user.name || "Name unavailable"}
-                    </p>
-                    <p className="truncate text-muted-foreground">
-                      {user.username
-                        ? `@${user.username}`
-                        : "Username unavailable"}
-                    </p>
-                    <p className="text-xs text-muted-foreground">
-                      {role === "admin" ? "Admin" : "Member"} ·{" "}
-                      {formatLastSeen(user.lastSeen)}
-                    </p>
-                  </div>
+                <div key={user.id} className="border-b py-3 last:border-b-0">
+                  <GroupMemberMenu
+                    memberRole={role!}
+                    memberId={user.id}
+                    chatId={currentChatInfo.currentChat.id}
+                    isAdmin={isAdmin}
+                    myself={myself}
+                  >
+                    <span className="flex h-10 w-10 shrink-0 items-center justify-center overflow-hidden rounded-full bg-green-300">
+                      {user.avatarUrl ? (
+                        <Image
+                          src={user.avatarUrl}
+                          alt=""
+                          height={40}
+                          width={40}
+                          unoptimized
+                          className="h-full w-full object-cover"
+                        />
+                      ) : (
+                        <User />
+                      )}
+                    </span>
+                    <div className="min-w-0 flex flex-col items-baseline">
+                      <p className="truncate font-medium">
+                        {user.name || "Name unavailable"}
+                      </p>
+                      <p className="truncate text-muted-foreground">
+                        {user.username
+                          ? `@${user.username}`
+                          : "Username unavailable"}
+                      </p>
+                      <p className="text-xs text-muted-foreground">
+                        {role === "admin" ? "Admin" : "Member"} ·{" "}
+                        {formatLastSeen(user.lastSeen)}
+                      </p>
+                    </div>
+                  </GroupMemberMenu>
                 </div>
               ))
             ) : (

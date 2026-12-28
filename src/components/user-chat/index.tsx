@@ -85,9 +85,11 @@ const UserChat = () => {
   const messages = currentChatInfo.messages;
   const [files, setFiles] = useState<File[] | []>([]);
   const [isFileDialogOpen, setIsFileDialogOpen] = useState(false);
-  const isAdmin =
-    currentChatInfo.currentChatMembers.find((user) => user.user.id === userId)
-      ?.role === "admin";
+  
+  const myself = currentChatInfo.currentChatMembers.find(
+    (user) => user.user.id === userId,
+  );
+  const amIAdmin = myself?.role === "admin";
 
   const params = useParams();
   const chatId = typeof params.id === "string" ? params.id : "";
@@ -368,7 +370,8 @@ const UserChat = () => {
           <ChatMenu
             chatId={chatId}
             chatType={currentChatInfo.currentChat.type}
-            isAdmin={isAdmin}
+            isAdmin={amIAdmin}
+            myself={myself!}
           />
         </div>
 

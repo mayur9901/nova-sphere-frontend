@@ -120,6 +120,13 @@ export const chatSlice = createSlice({
       state.currentChatUser = initialState.currentChatUser;
       state.messages = initialState.messages;
     },
+    changeMemberRole: (state, action) => {
+      state.currentChatMembers.forEach((member) => {
+        if (member.user.id === action.payload.memberId) {
+          member.role = action.payload.role;
+        }
+      });
+    },
   },
 });
 
@@ -131,5 +138,6 @@ export const {
   updateUserStatus,
   clearChat,
   deleteGroup,
+  changeMemberRole,
 } = chatSlice.actions;
 export default chatSlice.reducer;

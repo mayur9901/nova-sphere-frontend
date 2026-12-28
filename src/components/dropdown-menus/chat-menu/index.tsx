@@ -9,6 +9,7 @@ import {
   DropdownMenuItem,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
+import { ChatMembers } from "@/store/slices/chat.slice";
 import { EllipsisVertical } from "lucide-react";
 import { useState } from "react";
 
@@ -16,10 +17,12 @@ const ChatMenu = ({
   chatId,
   chatType,
   isAdmin,
+  myself,
 }: {
   chatId: string;
   chatType: "private" | "group";
   isAdmin: boolean;
+  myself: ChatMembers;
 }) => {
   const [isChatInfoOpen, setIsChatInfoOpen] = useState<boolean>(false);
   const [isClearChatOpen, setIsClearChatOpen] = useState<boolean>(false);
@@ -51,6 +54,8 @@ const ChatMenu = ({
       <ChatInfoDialog
         isDialogOpen={isChatInfoOpen}
         setDialogOpen={setIsChatInfoOpen}
+        isAdmin={isAdmin}
+        myself={myself}
       />
 
       <ClearChatDialog
