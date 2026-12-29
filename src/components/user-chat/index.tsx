@@ -3,7 +3,7 @@
 // dependencies
 import { Button } from "@/components/ui/button";
 import { zodResolver } from "@hookform/resolvers/zod";
-import { Send, User } from "lucide-react";
+import { Send, User, Users } from "lucide-react";
 import Image from "next/image";
 import { useParams, useRouter } from "next/navigation";
 import { Fragment, useEffect, useState } from "react";
@@ -22,6 +22,7 @@ import {
   deleteMessage,
   removeGroupMember,
   setCurrentChatInfo,
+  updateGroupInfo,
   updateUserStatus,
   type ChatMessage,
 } from "@/store/slices/chat.slice";
@@ -289,6 +290,19 @@ const UserChat = () => {
       dispatch(removeGroupMember(payload));
     };
 
+    // Group info updated
+    const handleGroupInfoUpdated = (payload: {
+      groupName: string;
+      groupAvatarUrl: string;
+    }) => {
+      dispatch(
+        updateGroupInfo({
+          groupName: payload.groupName,
+          groupAvatarUrl: payload.groupAvatarUrl,
+        }),
+      );
+    };
+
     // Socket events
     socket.on("chat-error", handleChatError);
     socket.on("connect_error", handleConnectError);
@@ -301,6 +315,7 @@ const UserChat = () => {
     socket.on("member-joined", handleGroupMemberAdd);
     socket.on("member-left", handleMemberLeft);
     socket.on("member-removed", handleRemoveMember);
+    socket.on("group-info-updated", handleGroupInfoUpdated);
 
     handleConnect();
 
@@ -316,6 +331,7 @@ const UserChat = () => {
       socket.off("member-joined", handleGroupMemberAdd);
       socket.off("member-left", handleMemberLeft);
       socket.off("member-removed", handleRemoveMember);
+      socket.off("group-info-updated", handleGroupInfoUpdated);
     };
   }, [chatId, dispatch, router, userId]);
 
@@ -376,7 +392,22 @@ const UserChat = () => {
       <div className="flex flex-col justify-between gap-1 border col-span-3 rounded-lg shadow-xl p-2">
         <div className="flex justify-between items-center border rounded-lg shadow-sm p-2">
           <div className="flex items-center gap-2">
-            {currentChatUser.avatarUrl ? (
+            {currentChatInfo.currentChat.type === "group" ? (
+              currentChatInfo.currentChat.groupAvatarUrl ? (
+                <Image
+                  src={currentChatInfo.currentChat.groupAvatarUrl}
+                  alt=""
+                  height={36}
+                  width={36}
+                  unoptimized
+                  className="h-9 w-9 rounded-full object-cover"
+                />
+              ) : (
+                <span className="flex justify-center items-center h-9 w-9 rounded-full bg-green-300">
+                  <Users />
+                </span>
+              )
+            ) : currentChatUser.avatarUrl ? (
               <Image
                 src={currentChatUser.avatarUrl}
                 alt="No Image"
@@ -392,7 +423,9 @@ const UserChat = () => {
               </span>
             )}
             <div>
-              {currentChatUser?.name ?? "Name"}
+              {currentChatInfo.currentChat.type === "group"
+                ? currentChatInfo.currentChat.groupName || "Group"
+                : (currentChatUser?.name ?? "Name")}
               <div className="text-sm">
                 {(() => {
                   const lastSeen = currentChatUser.lastSeen

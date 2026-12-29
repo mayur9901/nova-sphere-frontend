@@ -14,6 +14,7 @@ import { ChatMembers } from "@/store/slices/chat.slice";
 import { EllipsisVertical } from "lucide-react";
 import { useState } from "react";
 import LeaveGroupDialog from "@/components/dialogs/leave-group";
+import EditGroupInfoDialog from "@/components/dialogs/edit-group-info";
 
 const ChatMenu = ({
   chatId,
@@ -32,6 +33,8 @@ const ChatMenu = ({
   const [isAddGroupMemberOpen, setIsAddGroupMemberOpen] =
     useState<boolean>(false);
   const [isLeaveGroupOpen, setIsLeaveGroupOpen] = useState<boolean>(false);
+  const [isEditGroupInfoOpen, setIsEditGroupInfoOpen] =
+    useState<boolean>(false);
 
   return (
     <>
@@ -45,19 +48,29 @@ const ChatMenu = ({
           <DropdownMenuItem onClick={() => setIsChatInfoOpen(true)}>
             Chat Info
           </DropdownMenuItem>
-          <DropdownMenuItem onClick={() => setIsClearChatOpen(true)}>
-            Clear Chat
-          </DropdownMenuItem>
-          {chatType === "group" && isAdmin && (
-            <DropdownMenuItem onClick={() => setIsDeleteGroupOpen(true)}>
-              Delete Group
-            </DropdownMenuItem>
-          )}
+
           {chatType === "group" && isAdmin && (
             <DropdownMenuItem onClick={() => setIsAddGroupMemberOpen(true)}>
               Add member
             </DropdownMenuItem>
           )}
+
+          {chatType === "group" && isAdmin && (
+            <DropdownMenuItem onClick={() => setIsEditGroupInfoOpen(true)}>
+              Edit group info
+            </DropdownMenuItem>
+          )}
+
+          <DropdownMenuItem onClick={() => setIsClearChatOpen(true)}>
+            Clear Chat
+          </DropdownMenuItem>
+
+          {chatType === "group" && isAdmin && (
+            <DropdownMenuItem onClick={() => setIsDeleteGroupOpen(true)}>
+              Delete Group
+            </DropdownMenuItem>
+          )}
+          
           {chatType === "group" && (
             <DropdownMenuItem onClick={() => setIsLeaveGroupOpen(true)}>
               Leave Group
@@ -96,6 +109,14 @@ const ChatMenu = ({
         setDialogOpen={setIsLeaveGroupOpen}
         chatId={chatId}
       />
+
+      {isEditGroupInfoOpen && (
+        <EditGroupInfoDialog
+          chatId={chatId}
+          isDialogOpen={isEditGroupInfoOpen}
+          setDialogOpen={setIsEditGroupInfoOpen}
+        />
+      )}
     </>
   );
 };

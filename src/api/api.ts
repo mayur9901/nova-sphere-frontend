@@ -223,5 +223,12 @@ export const api = {
         data,
         ...configs,
       }),
+    editGroupInfo: ({ data, ...configs }: { data: any; [key: string]: any }) =>
+      client({
+        method: METHODS.PATCH,
+        url: "/api/user/edit-group-info",
+        data,
+        ...configs,
+      }),
   },
 };

@@ -143,6 +143,15 @@ export const chatSlice = createSlice({
       );
       state.currentChat.members = state.currentChatMembers.length;
     },
+    updateGroupInfo: (
+      state,
+      action: {
+        payload: { groupName: string; groupAvatarUrl: string | null };
+      },
+    ) => {
+      state.currentChat.groupName = action.payload.groupName;
+      state.currentChat.groupAvatarUrl = action.payload.groupAvatarUrl;
+    },
   },
 });
 
@@ -157,5 +166,6 @@ export const {
   changeMemberRole,
   addGroupMember,
   removeGroupMember,
+  updateGroupInfo,
 } = chatSlice.actions;
 export default chatSlice.reducer;
