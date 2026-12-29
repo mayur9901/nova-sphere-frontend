@@ -67,8 +67,9 @@ const SendFilesForm = ({
           }
         />
 
-        <DialogContent className="sm:max-w-sm">
+        <DialogContent className="max-h-[calc(100dvh-2rem)] overflow-hidden sm:max-w-sm">
           <form
+            className="min-w-0"
             onSubmit={(event) => {
               event.stopPropagation();
               onSubmit(event);
@@ -105,7 +106,7 @@ const SendFilesForm = ({
               ))}
             </div>
 
-            <DialogFooter className="flex flex-row items-center gap-2">
+            <DialogFooter className="min-w-0 flex-row items-end gap-2">
               <input
                 ref={fileInputRef}
                 type="file"
@@ -116,7 +117,7 @@ const SendFilesForm = ({
               <Button
                 type="button"
                 onClick={() => fileInputRef.current?.click()}
-                className="p-4 shadow-sm bg-slate-50 hover:bg-slate-100 text-black"
+                className="shrink-0 p-4 shadow-sm bg-slate-50 hover:bg-slate-100 text-black"
               >
                 <Upload />
               </Button>
@@ -125,13 +126,13 @@ const SendFilesForm = ({
                 {...register("content")}
                 id="message"
                 placeholder="Message"
-                className="shadow-sm py-1.5 px-2 border rounded-lg text-sm focus:border-green-200 focus:outline-none focus:ring-3 focus:ring-green-200 max-h-40 w-full field-sizing-content resize-none overflow-y-auto"
+                className="min-w-0 max-w-full flex-1 wrap-break-word shadow-sm py-1.5 px-2 border rounded-lg text-sm focus:border-green-200 focus:outline-none focus:ring-3 focus:ring-green-200 max-h-40 field-sizing-content resize-none overflow-y-auto scrollbar-thin"
               />
 
               <Button
                 type="submit"
                 disabled={isSubmitting}
-                className="p-4 shadow-sm bg-green-600 text-white hover:bg-green-700"
+                className="shrink-0 p-4 shadow-sm bg-green-600 text-white hover:bg-green-700"
               >
                 <Send />
               </Button>

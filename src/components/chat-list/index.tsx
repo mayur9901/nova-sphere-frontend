@@ -116,7 +116,7 @@ const ChatList = () => {
 
   return (
     <>
-      <div className="relative border col-span-1 rounded-lg shadow-xl p-2 overflow-y-auto scrollbar-none">
+      <div className={`relative border col-span-1 rounded-lg shadow-xl p-2 overflow-y-auto scrollbar-none max-md:border-0 max-md:shadow-none ${chatId ? "max-md:hidden" : ""}`}>
         <SearchUserInput setSearchedUsers={setSearchedUsers} />
 
         <div className="flex flex-col gap-1 mt-2">

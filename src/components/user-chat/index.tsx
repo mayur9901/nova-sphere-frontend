@@ -389,7 +389,7 @@ const UserChat = () => {
 
   return (
     <>
-      <div className="flex flex-col justify-between gap-1 border col-span-3 rounded-lg shadow-xl p-2">
+      <div className="flex flex-col justify-between gap-1 border col-span-3 rounded-lg shadow-xl p-2 max-md:border-0 max-md:shadow-none">
         <div className="flex justify-between items-center border rounded-lg shadow-sm p-2">
           <div className="flex items-center gap-2">
             {currentChatInfo.currentChat.type === "group" ? (
@@ -474,7 +474,7 @@ const UserChat = () => {
                     </div>
                   )}
                   <div
-                    className={`flex max-w-75 flex-col ${isSentByUser ? "self-end items-end" : "self-start items-start"}`}
+                    className={`flex max-w-115 flex-col max-md:max-w-95 max-sm:max-w-70 ${isSentByUser ? "self-end items-end" : "self-start items-start"}`}
                   >
                     <span className="border rounded-lg shadow-sm py-1 px-2 wrap-break-word text-wrap">
                       {currentChatInfo.currentChat.type === "group" &&

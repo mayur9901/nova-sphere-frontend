@@ -8,7 +8,7 @@ export const metadata: Metadata = {
 const UserHomePage = () => {
   return (
     <>
-      <div className="flex justify-center items-center border col-span-3 rounded-lg shadow-xl p-2">
+      <div className="flex justify-center items-center border col-span-3 rounded-lg shadow-xl p-2 max-md:hidden">
         Select a chat to start chating.
       </div>
     </>
