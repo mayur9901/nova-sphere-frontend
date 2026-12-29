@@ -5,6 +5,7 @@ export const pageRoutes = {
   auth: {
     login: "/auth/login",
     signup: "/auth/signup",
+    forgotPassword: "/auth/forgot-password",
   },
   user: {
     home: "/user/chat",

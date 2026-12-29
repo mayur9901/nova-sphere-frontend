@@ -33,6 +33,8 @@ import { useRouter } from "next/navigation";
 import { pageRoutes } from "@/utils/constants/routes";
 import { useAppDispatch } from "@/store/hooks";
 import { setUser } from "@/store/slices/user.slice";
+import { SEND_OTP_PURPOSE } from "@/utils/constants";
+import Link from "next/link";
 
 interface AuthFormProps {
   isLogin?: boolean;
@@ -122,7 +124,9 @@ const AuthForm = ({ isLogin = false }: AuthFormProps) => {
 
       const email = getValues("email");
 
-      const res: any = await api.auth.sendOtp({ data: { email } });
+      const res: any = await api.auth.sendOtp({
+        data: { email, purpose: SEND_OTP_PURPOSE.SIGNUP },
+      });
       toast.success(
         res?.data?.message ||
           "OTP sent successfully. It is valid for 5 minutes.",
@@ -300,7 +304,15 @@ const AuthForm = ({ isLogin = false }: AuthFormProps) => {
                       )}
 
                       <Field>
-                        <span className="flex justify-center">
+                        <span className="flex flex-col items-center gap-3">
+                          {isLogin && (
+                            <Link
+                              href={pageRoutes.auth.forgotPassword}
+                              className="text-green-600 hover:underline"
+                            >
+                              Forgot Password?
+                            </Link>
+                          )}
                           <Button
                             type="submit"
                             className="p-4 shadow-md bg-green-600 text-white hover:bg-green-700"

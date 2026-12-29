@@ -41,6 +41,13 @@ export const api = {
         url: "/api/auth/refresh-token",
         ...configs,
       }),
+    forgotPassword: ({ data, ...configs }: { data: any; [key: string]: any }) =>
+      client({
+        method: METHODS.POST,
+        url: "/api/auth/forgot-password",
+        data,
+        ...configs,
+      }),
   },
   user: {
     updateProfile: ({ data, ...configs }: { data: any; [key: string]: any }) =>

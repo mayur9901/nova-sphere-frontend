@@ -11,3 +11,11 @@ export const ERROR_MESSAGES = {
   504: "Server took too long. Try again.",
   common: "Oops! Something went wrong. Try later.",
 };
+
+export const SEND_OTP_PURPOSE: {
+  SIGNUP: "signup";
+  PASSWORD_RESET: "password-reset";
+} = {
+  SIGNUP: "signup",
+  PASSWORD_RESET: "password-reset",
+};
