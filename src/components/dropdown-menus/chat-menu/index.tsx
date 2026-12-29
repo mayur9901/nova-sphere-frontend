@@ -13,6 +13,7 @@ import {
 import { ChatMembers } from "@/store/slices/chat.slice";
 import { EllipsisVertical } from "lucide-react";
 import { useState } from "react";
+import LeaveGroupDialog from "@/components/dialogs/leave-group";
 
 const ChatMenu = ({
   chatId,
@@ -30,6 +31,7 @@ const ChatMenu = ({
   const [isDeleteGroupOpen, setIsDeleteGroupOpen] = useState<boolean>(false);
   const [isAddGroupMemberOpen, setIsAddGroupMemberOpen] =
     useState<boolean>(false);
+  const [isLeaveGroupOpen, setIsLeaveGroupOpen] = useState<boolean>(false);
 
   return (
     <>
@@ -54,6 +56,11 @@ const ChatMenu = ({
           {chatType === "group" && isAdmin && (
             <DropdownMenuItem onClick={() => setIsAddGroupMemberOpen(true)}>
               Add member
+            </DropdownMenuItem>
+          )}
+          {chatType === "group" && (
+            <DropdownMenuItem onClick={() => setIsLeaveGroupOpen(true)}>
+              Leave Group
             </DropdownMenuItem>
           )}
         </DropdownMenuContent>
@@ -81,6 +88,12 @@ const ChatMenu = ({
       <AddGroupMemberDialog
         isDialogOpen={isAddGroupMemberOpen}
         setDialogOpen={setIsAddGroupMemberOpen}
+        chatId={chatId}
+      />
+
+      <LeaveGroupDialog
+        isDialogOpen={isLeaveGroupOpen}
+        setDialogOpen={setIsLeaveGroupOpen}
         chatId={chatId}
       />
     </>

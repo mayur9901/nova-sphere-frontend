@@ -137,6 +137,12 @@ export const chatSlice = createSlice({
         state.currentChat.members += 1;
       }
     },
+    removeGroupMember: (state, action) => {
+      state.currentChatMembers = state.currentChatMembers.filter(
+        (member) => member.user.id !== action.payload.memberId,
+      );
+      state.currentChat.members = state.currentChatMembers.length;
+    },
   },
 });
 
@@ -150,5 +156,6 @@ export const {
   deleteGroup,
   changeMemberRole,
   addGroupMember,
+  removeGroupMember,
 } = chatSlice.actions;
 export default chatSlice.reducer;

@@ -20,6 +20,7 @@ import {
   deleteFile,
   deleteGroup,
   deleteMessage,
+  removeGroupMember,
   setCurrentChatInfo,
   updateUserStatus,
   type ChatMessage,
@@ -254,6 +255,7 @@ const UserChat = () => {
       router.push(pageRoutes.user.home);
     };
 
+    // Add group member
     const handleGroupMemberAdd = (payload: {
       id: string;
       name: string;
@@ -277,6 +279,16 @@ const UserChat = () => {
       );
     };
 
+    // Group member leave
+    const handleMemberLeft = (payload: { memberId: string }) => {
+      dispatch(removeGroupMember(payload));
+    };
+
+    // Remove group member
+    const handleRemoveMember = (payload: { memberId: string }) => {
+      dispatch(removeGroupMember(payload));
+    };
+
     // Socket events
     socket.on("chat-error", handleChatError);
     socket.on("connect_error", handleConnectError);
@@ -287,6 +299,8 @@ const UserChat = () => {
     socket.on("clear-chat", handleClearChat);
     socket.on("group-deleted", handleDeleteGroup);
     socket.on("member-joined", handleGroupMemberAdd);
+    socket.on("member-left", handleMemberLeft);
+    socket.on("member-removed", handleRemoveMember);
 
     handleConnect();
 
@@ -300,6 +314,8 @@ const UserChat = () => {
       socket.off("clear-chat", handleClearChat);
       socket.off("group-deleted", handleDeleteGroup);
       socket.off("member-joined", handleGroupMemberAdd);
+      socket.off("member-left", handleMemberLeft);
+      socket.off("member-removed", handleRemoveMember);
     };
   }, [chatId, dispatch, router, userId]);
 

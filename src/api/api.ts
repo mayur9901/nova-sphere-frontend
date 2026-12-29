@@ -203,5 +203,25 @@ export const api = {
         data,
         ...configs,
       }),
+    leaveGroup: ({ data, ...configs }: { data: any; [key: string]: any }) =>
+      client({
+        method: METHODS.POST,
+        url: "/api/user/leave-group",
+        data,
+        ...configs,
+      }),
+    removeGroupMember: ({
+      data,
+      ...configs
+    }: {
+      data: any;
+      [key: string]: any;
+    }) =>
+      client({
+        method: METHODS.POST,
+        url: "/api/user/remove-group-member",
+        data,
+        ...configs,
+      }),
   },
 };

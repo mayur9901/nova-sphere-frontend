@@ -1,3 +1,5 @@
+"use client";
+
 import { api } from "@/api/api";
 import {
   DropdownMenu,
@@ -6,7 +8,11 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import { useAppDispatch } from "@/store/hooks";
-import { changeMemberRole, ChatMembers } from "@/store/slices/chat.slice";
+import {
+  changeMemberRole,
+  ChatMembers,
+  removeGroupMember,
+} from "@/store/slices/chat.slice";
 import { apiAsyncHandler } from "@/utils/helpers";
 import { ReactNode } from "react";
 import { toast } from "sonner";
@@ -46,18 +52,37 @@ const GroupMemberMenu = ({
     );
   };
 
+  const handleRemoveMember = () => {
+    apiAsyncHandler(
+      async () => {
+        await api.chat.removeGroupMember({ data: { chatId, memberId } });
+        dispatch(removeGroupMember({ memberId }));
+        toast.success("Member removed successfully.");
+      },
+      (error: any) => {
+        toast.error(error?.message || "Failed to remove member.");
+      },
+    );
+  };
+
   return (
     <DropdownMenu>
       <DropdownMenuTrigger className="w-full flex items-center gap-3">
         {children}
       </DropdownMenuTrigger>
-      {memberId !== myself.user.id && (
+      {memberId !== myself.user.id && isAdmin && (
         <DropdownMenuContent className="w-50">
           {isAdmin && (
             <DropdownMenuItem onClick={handleChangeRole}>
               {memberRole === "admin"
                 ? "Change role to member"
                 : "Change role to admin"}
+            </DropdownMenuItem>
+          )}
+
+          {isAdmin && (
+            <DropdownMenuItem onClick={handleRemoveMember}>
+              Remove member
             </DropdownMenuItem>
           )}
         </DropdownMenuContent>
