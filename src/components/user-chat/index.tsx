@@ -154,16 +154,16 @@ const UserChat = () => {
   useEffect(() => {
     // Add incoming message in messages
     const handleIncomingMessage = (payload: any) => {
-      if (typeof payload.chatId !== "string") {
+      if (typeof payload.data.chatId !== "string") {
         console.error("Received invalid private-message payload");
         return;
       }
 
-      if (payload.chatId !== chatId) {
+      if (payload.data.chatId !== chatId) {
         return;
       }
 
-      const message: ChatMessage = payload;
+      const message: ChatMessage = payload.data;
       if (!message) {
         console.error("Received invalid private-message payload");
         return;
@@ -303,6 +303,12 @@ const UserChat = () => {
       );
     };
 
+    // Left from group
+    const handleLeftGroup = () => {
+      dispatch(deleteGroup());
+      router.push(pageRoutes.user.home);
+    };
+
     // Socket events
     socket.on("chat-error", handleChatError);
     socket.on("connect_error", handleConnectError);
@@ -316,6 +322,7 @@ const UserChat = () => {
     socket.on("member-left", handleMemberLeft);
     socket.on("member-removed", handleRemoveMember);
     socket.on("group-info-updated", handleGroupInfoUpdated);
+    socket.on("left-group", handleLeftGroup);
 
     handleConnect();
 
@@ -332,6 +339,7 @@ const UserChat = () => {
       socket.off("member-left", handleMemberLeft);
       socket.off("member-removed", handleRemoveMember);
       socket.off("group-info-updated", handleGroupInfoUpdated);
+      socket.off("left-group", handleLeftGroup);
     };
   }, [chatId, dispatch, router, userId]);
 

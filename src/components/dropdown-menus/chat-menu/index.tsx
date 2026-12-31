@@ -61,16 +61,18 @@ const ChatMenu = ({
             </DropdownMenuItem>
           )}
 
-          <DropdownMenuItem onClick={() => setIsClearChatOpen(true)}>
-            Clear Chat
-          </DropdownMenuItem>
+          {((chatType === "group" && isAdmin) || chatType === "private") && (
+            <DropdownMenuItem onClick={() => setIsClearChatOpen(true)}>
+              Clear Chat
+            </DropdownMenuItem>
+          )}
 
           {chatType === "group" && isAdmin && (
             <DropdownMenuItem onClick={() => setIsDeleteGroupOpen(true)}>
               Delete Group
             </DropdownMenuItem>
           )}
-          
+
           {chatType === "group" && (
             <DropdownMenuItem onClick={() => setIsLeaveGroupOpen(true)}>
               Leave Group

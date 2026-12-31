@@ -75,13 +75,47 @@ const ChatList = () => {
     };
 
     const handleIncomingMessage = (payload: any) => {
-      setChats((currentChats: any[]) =>
-        currentChats.map((chat: any) =>
-          chat?.id === payload?.chatId && chat?.id !== chatId
-            ? { ...chat, unreadMessagesCount: chat.unreadMessagesCount + 1 }
+      const message = payload?.data;
+      const sender = payload?.senderInfo?.user;
+
+      if (typeof message?.chatId !== "string") {
+        console.error("Received invalid message payload");
+        return;
+      }
+
+      setChats((currentChats) => {
+        const chatExists = currentChats.some(
+          (chat) => chat.id === message.chatId,
+        );
+
+        if (!chatExists) {
+          if (!sender) {
+            console.error("Message payload is missing chat-list user details");
+            return currentChats;
+          }
+
+          return [
+            {
+              ...sender,
+              id: message.chatId,
+              unreadMessagesCount: message.chatId === chatId ? 0 : 1,
+            },
+            ...currentChats,
+          ];
+        }
+
+        return currentChats.map((chat) =>
+          chat.id === message.chatId
+            ? {
+                ...chat,
+                unreadMessagesCount:
+                  chat.id !== chatId
+                    ? (chat.unreadMessagesCount ?? 0) + 1
+                    : (chat.unreadMessagesCount ?? 0),
+              }
             : chat,
-        ),
-      );
+        );
+      });
     };
 
     const handleDeleteGroup = (payload: { chatId: string }) => {
@@ -90,14 +124,68 @@ const ChatList = () => {
       );
     };
 
+    const handleCreateGroup = (payload: {
+      chatId: string;
+      name: string;
+      avatarUrl: string | null;
+    }) => {
+      setChats((currentChats) => {
+        if (currentChats.some((chat) => chat.id === payload.chatId)) {
+          return currentChats;
+        }
+
+        return [
+          {
+            id: payload.chatId,
+            name: payload.name,
+            avatarUrl: payload.avatarUrl,
+          },
+          ...currentChats,
+        ];
+      });
+    };
+
+    const handleJoinGroup = (payload: {
+      chatId: string;
+      name: string;
+      avatarUrl: string | null;
+    }) => {
+      setChats((currentChats) => {
+        if (currentChats.some((chat) => chat.id === payload.chatId)) {
+          return currentChats;
+        }
+
+        return [
+          {
+            id: payload.chatId,
+            name: payload.name,
+            avatarUrl: payload.avatarUrl,
+          },
+          ...currentChats,
+        ];
+      });
+    };
+
+    const handleLeftGroup = (payload: { chatId: string }) => {
+      setChats((currentChats: any[]) =>
+        currentChats.filter((chat) => chat.id !== payload.chatId),
+      );
+    };
+
     socket.on("message-read", handleReadedMessage);
     socket.on("new-message", handleIncomingMessage);
     socket.on("group-deleted", handleDeleteGroup);
+    socket.on("group-created", handleCreateGroup);
+    socket.on("you-joined-group", handleJoinGroup);
+    socket.on("left-group", handleLeftGroup);
 
     return () => {
       socket.off("message-read", handleReadedMessage);
       socket.off("new-message", handleIncomingMessage);
       socket.off("group-deleted", handleDeleteGroup);
+      socket.off("group-created", handleCreateGroup);
+      socket.off("you-joined-group", handleJoinGroup);
+      socket.off("left-group", handleLeftGroup);
     };
   }, [chatId]);
 
@@ -116,7 +204,9 @@ const ChatList = () => {
 
   return (
     <>
-      <div className={`relative border col-span-1 rounded-lg shadow-xl p-2 overflow-y-auto scrollbar-none max-md:border-0 max-md:shadow-none ${chatId ? "max-md:hidden" : ""}`}>
+      <div
+        className={`relative border col-span-1 rounded-lg shadow-xl p-2 overflow-y-auto scrollbar-none max-md:border-0 max-md:shadow-none ${chatId ? "max-md:hidden" : ""}`}
+      >
         <SearchUserInput setSearchedUsers={setSearchedUsers} />
 
         <div className="flex flex-col gap-1 mt-2">
