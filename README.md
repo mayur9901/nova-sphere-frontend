@@ -1,36 +1,152 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Nova Sphere
 
-## Getting Started
+A real-time chat application with private and
+group conversations, file sharing, user profiles, and secure
+authentication.
 
-First, run the development server:
+## Contents
 
-```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
-```
+-   [Overview](#overview)
+-   [Technology Stack](#technology-stack)
+-   [Features](#features)
+-   [Architecture](#architecture)
+-   [Repositories](#repositories)
+-   [Future Improvements](#future-improvements)
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+## Overview
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+Nova Sphere is a web-based communication application built with Next.js
+and Express.js. It supports one-to-one and group conversations,
+real-time message delivery, file attachments, account management, and
+authentication using access and refresh tokens.
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+The project is organized into two separate repositories:
 
-## Learn More
+-   **Frontend:** Next.js application responsible for the user interface
+    and client-side interactions.
+-   **Backend:** Express.js API responsible for authentication,
+    application logic, database operations, file handling, and real-time
+    communication.
 
-To learn more about Next.js, take a look at the following resources:
+## Technology Stack
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+### Frontend
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+-  Next.js: React framework and application routing
+-  TypeScript: Static typing
+-  Tailwind CSS: Styling
+-  shadcn/ui: Reusable UI components
+-  React Hook Form: Form state and submission
+-  Zod: Schema validation
+-  Redux Toolkit: Global application state
+-  Redux Persist: Persist selected client state
+-  Socket.IO Client: Real-time communication
+-  Sonner: Toast notifications
 
-## Deploy on Vercel
+### Backend
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+-  Node.js: JavaScript runtime
+-  Express.js: HTTP API framework
+-  TypeScript: Static typing
+-  PostgreSQL: Relational database
+-  Prisma ORM: Database access and migrations
+-  Redis: OTP, session, and temporary data storage
+-  Socket.IO: Real-time messaging and events
+-  Cloudinary: Avatar and message-file storage
+-  JSON Web Token (JWT): Access-token authentication
+-  Zod: Request validation
+-  Multer: Multipart file uploads
+-  bcrypt: Password hashing
+-  Nodemailer / email provider: Email delivery for OTP and account flows
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+## Features
+
+### Authentication and Account Security
+
+-   User signup with email OTP verification.
+-   User login and logout.
+-   Send and resend email OTP.
+-   Forgot-password flow with email OTP verification.
+-   Password reset.
+-   Access-token and refresh-token authentication.
+-   Refresh-token rotation and session management.
+-   Cookie-based authentication.
+-   Authentication checks for protected API routes and Socket.IO
+    connections.
+-   Password hashing before storing credentials.
+-   OTP expiration and attempt limits.
+-   Session invalidation on logout.
+
+### User Management
+
+-   View user profile information.
+-   Edit profile details.
+-   Upload and update profile avatar.
+-   Search for users by name or username.
+-   Delete account.
+-   Validate user input on both client and server.
+
+### Private Chats
+
+-   One-to-one conversations.
+-   Real-time message delivery.
+-   Text messages and file attachments.
+-   Online/offline presence and last-seen information.
+-   Chat actions such as clearing or deleting a conversation, according
+    to the available permissions.
+
+### Group Chats
+
+-   Create group conversations.
+-   Add members to a group.
+-   Leave a group.
+-   Remove members.
+-   Assign and update member roles.
+-   Edit group name and avatar.
+-   Delete a group.
+-   Real-time group message delivery.
+-   Permission checks for group administration actions.
+
+### Messages and File Sharing
+
+-   Send and receive text messages.
+-   Share multiple file attachments in a message, subject to configured
+    limits.
+-   Upload and retrieve attachments through Cloudinary.
+-   Store attachment metadata, including file name, MIME type, size, and
+    storage reference.
+-   Message actions such as delete and other supported
+    message-management operations.
+-   Read receipts and unread counts.
+-   Real-time updates through Socket.IO.
+
+### Real-Time Communication
+
+-   Socket.IO connection authenticated using the application's session.
+-   User-specific and chat-specific rooms.
+-   Real-time message events.
+-   Group membership and group information updates.
+-   Presence updates.
+-   Reconnection and API-based synchronization for missed updates.
+
+## Database Design
+
+![Database Design](public/assets/images/db-design.png)
+
+## Repositories
+
+The frontend and backend are maintained separately.
+
+Frontend: [Frontend Repo](https://github.com/mayur9901/nova-sphere-frontend)
+
+Backend: [Backend Repo](https://github.com/mayur9901/nova-sphere-backend)
+
+## Future Improvements
+
+Potential improvements include:
+
+-   End-to-end encryption for private and group conversations.
+-   Voice and video calling.
+-   Push notifications.
+-   Better attachment lifecycle management and automatic cleanup.
+-   Monitoring, structured logging, and error tracking.
