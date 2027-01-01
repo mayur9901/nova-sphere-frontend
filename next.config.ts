@@ -1,16 +1,7 @@
 import type { NextConfig } from "next";
-import { SERVER } from "./src/configs/env";
 
 const nextConfig: NextConfig = {
   /* config options here */
-  async rewrites() {
-    return [
-      {
-        source: "/backend/:path*",
-        destination: `${(SERVER.URL ?? "").replace(/\/+$/, "")}/:path*`,
-      },
-    ];
-  },
   experimental: {
     agentFeedback: true,
   },

@@ -1,5 +1,6 @@
 import { ERROR_MESSAGES } from "@/utils/constants";
 import { apiAsyncHandler, isNotEmptyObject } from "@/utils/helpers";
+import { SERVER } from "@/configs/env";
 
 export const METHODS = {
   POST: "POST",
@@ -29,7 +30,12 @@ const client = async ({
   params?: { [key: string]: any };
   rest?: Record<string, unknown>;
 }) => {
-  let fullUrl = `/backend${url}`;
+  const baseUrl = SERVER.URL?.replace(/\/+$/, "");
+  if (!baseUrl) {
+    throw new Error("NEXT_PUBLIC_SERVER_URL is not configured");
+  }
+
+  let fullUrl = `${baseUrl}/${url.replace(/^\/+/, "")}`;
 
   // Handle query params
   if (isNotEmptyObject(params)) {
