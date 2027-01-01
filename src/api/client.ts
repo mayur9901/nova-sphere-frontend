@@ -1,3 +1,4 @@
+import { SERVER } from "@/configs/env";
 import { ERROR_MESSAGES } from "@/utils/constants";
 import { apiAsyncHandler, isNotEmptyObject } from "@/utils/helpers";
 
@@ -29,7 +30,13 @@ const client = async ({
   params?: { [key: string]: any };
   rest?: Record<string, unknown>;
 }) => {
-  let fullUrl = `/backend${url}`;
+  const backendUrl = SERVER.URL?.replace(/\/+$/, "");
+
+  if (!backendUrl) {
+    throw new Error("Backend URL is not configured");
+  }
+
+  let fullUrl = `${backendUrl}${url.startsWith("/") ? url : `/${url}`}`;
 
   // Handle query params
   if (isNotEmptyObject(params)) {
