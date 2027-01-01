@@ -7,7 +7,7 @@ const nextConfig: NextConfig = {
     return [
       {
         source: "/backend/:path*",
-        destination: `${SERVER.URL.replace(/\/+$/, "")}/:path*`,
+        destination: `${(SERVER.URL ?? "").replace(/\/+$/, "")}/:path*`,
       },
     ];
   },
