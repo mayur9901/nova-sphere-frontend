@@ -5,6 +5,7 @@ import Header from "@/components/header";
 import { Toaster } from "sonner";
 import StoreProvider from "@/providers/store.provider";
 import UserAuthProvider from "@/providers/user-auth.provider";
+import { Suspense } from "react";
 
 export const metadata: Metadata = {
   title: "NovaSphere Messenger",
@@ -24,11 +25,13 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
     <html lang="en">
       <body className={comicRelief.className}>
         <StoreProvider>
-          <UserAuthProvider>
-            <Header />
-            <Toaster richColors />
-            {children}
-          </UserAuthProvider>
+          <Suspense fallback={<></>}>
+            <UserAuthProvider>
+              <Header />
+              <Toaster richColors />
+              {children}
+            </UserAuthProvider>
+          </Suspense>
         </StoreProvider>
       </body>
     </html>
