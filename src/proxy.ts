@@ -2,9 +2,10 @@ import { NextRequest, NextResponse } from "next/server";
 import { pageRoutes } from "./utils/constants/routes";
 
 export function proxy(request: NextRequest) {
-  const authorized = request.cookies.get("authorized")?.value;
+  const accessToken = request.cookies.get("accessToken")?.value;
+  const refreshToken = request.cookies.get("refreshToken")?.value;
 
-  const hasSessionCookie = Boolean(authorized);
+  const hasSessionCookie = Boolean(accessToken || refreshToken);
 
   const isAuthRoute = request.nextUrl.pathname.startsWith("/auth");
   const isUserRoute = request.nextUrl.pathname.startsWith("/user");
