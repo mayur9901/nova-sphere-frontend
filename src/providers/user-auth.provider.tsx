@@ -3,7 +3,9 @@
 import { api } from "@/api/api";
 import { useAppDispatch, useAppSelector } from "@/store/hooks";
 import { clearUser } from "@/store/slices/user.slice";
+import { pageRoutes } from "@/utils/constants/routes";
 import { socket } from "@/utils/socket";
+import { usePathname, useRouter } from "next/navigation";
 import { useEffect } from "react";
 
 const isUnauthorized = (error: unknown): boolean =>
@@ -41,6 +43,22 @@ const UserAuthProvider = ({ children }: { children: React.ReactNode }) => {
     isAuthenticated,
     user: { id: userId },
   } = useAppSelector((state) => state.user);
+  const pathname = usePathname();
+  const router = useRouter();
+
+  useEffect(() => {
+    const isAuthRoute = pathname.startsWith("/auth");
+    const isUserRoute = pathname.startsWith("/user");
+    const isRootPath = pathname === "/";
+
+    if ((isAuthRoute || isRootPath) && isAuthenticated) {
+      router.push(pageRoutes.user.home);
+    }
+
+    if (isUserRoute && !isAuthenticated) {
+      router.push(pageRoutes.auth.login);
+    }
+  }, [isAuthenticated, pathname, router]);
 
   // Check authentication
   useEffect(() => {
