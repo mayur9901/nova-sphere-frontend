@@ -1,3 +1,4 @@
+import { SERVER } from "@/configs/env";
 import { ERROR_MESSAGES } from "@/utils/constants";
 import { apiAsyncHandler, isNotEmptyObject } from "@/utils/helpers";
 
@@ -29,7 +30,7 @@ const client = async ({
   params?: { [key: string]: any };
   rest?: Record<string, unknown>;
 }) => {
-  let fullUrl = `/backend${url}`;
+  let fullUrl = `${SERVER.URL}${url}`;
 
   // Handle query params
   if (isNotEmptyObject(params)) {
