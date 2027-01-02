@@ -4,6 +4,8 @@ A real-time chat application with private and
 group conversations, file sharing, user profiles, and secure
 authentication.
 
+[Live Demo](https://nova-sphere-nine.vercel.app/)
+
 ## Contents
 
 -   [Overview](#overview)
@@ -57,7 +59,7 @@ The project is organized into two separate repositories:
 -  Zod: Request validation
 -  Multer: Multipart file uploads
 -  bcrypt: Password hashing
--  Nodemailer / email provider: Email delivery for OTP and account flows
+-  Brevo email provider: Email delivery for OTP and account flows
 
 ## Features
 
